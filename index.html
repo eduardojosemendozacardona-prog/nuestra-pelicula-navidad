@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestra Película — Tu historia convertida en película animada de Navidad</title>
+  <meta name="description" content="Regala un cortometraje animado personalizado de 1:30 a 3:00 minutos estilo cuento de cine, con sus fotos, nombres y dedicatoria para ver en el televisor este 24 de diciembre." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B21B2B'/%3E%3Cpath d='M12 8v16l13-8z' fill='%23F9E3A6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="urgency-bar">
+    <div class="urgency-inner">
+      <span>Pide hasta el <strong>22 de diciembre</strong> y recíbela lista para el 24</span>
+      <span class="countdown-chip" data-countdown>Cierre: 4d 10h</span>
+      <span>· Solo <strong>6 cupos diarios</strong></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Nuestra Película inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span>Nuestra Película</span>
+      </a>
+      <nav class="header-nav" aria-label="Principal">
+        <a href="#muestra">Muestra</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#precios">Precios</a>
+        <a href="ayuda.html">Ayuda</a>
+      </nav>
+      <div class="header-actions">
+        <div class="currency-toggle" role="group" aria-label="Moneda">
+          <button type="button" data-currency-btn="COP" aria-pressed="true">COP</button>
+          <button type="button" data-currency-btn="USD" aria-pressed="false">USD</button>
+        </div>
+        <a href="crear.html" class="btn btn-primary btn-sm">Crear</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Edición Navidad · Entrega en 24 horas</p>
+          <h1 class="display-title">Su propia película navideña. <span class="accent">Con ustedes de protagonistas.</span></h1>
+          <p class="lead">
+            Envíanos sus fotos y 3 recuerdos reales. En menos de 24 horas recibes un cortometraje animado estilo cuento de cine (1:30 a 3:00 min) con sus nombres, narración cálida y dedicatoria final para poner en el televisor de la sala este 24.
+          </p>
+          <div class="hero-cta-row">
+            <a href="crear.html" class="btn btn-primary btn-lg">Crear mi película ahora →</a>
+            <a href="#muestra" class="btn btn-secondary btn-lg">Ver muestra animada</a>
+          </div>
+          <ul class="trust-list">
+            <li><span class="trust-check">✓</span><span>Vista previa del póster sin tarjeta</span></li>
+            <li><span class="trust-check">✓</span><span>Pago único, sin suscripciones</span></li>
+            <li><span class="trust-check">✓</span><span>50% al iniciar, 50% al aprobar guion</span></li>
+            <li><span class="trust-check">✓</span><span>Fotos borradas 48h tras la entrega</span></li>
+          </ul>
+          <p class="cupo-note">Hecho a mano con dirección creativa + IA desde Colombia. <strong>6 historias disponibles hoy</strong> para garantizar entrega puntual.</p>
+        </div>
+
+        <figure class="hero-media" style="margin:0;">
+          <img src="assets/hero-tv-couple.jpg" alt="Pareja viendo su película animada personalizada en el televisor la noche del 24 de diciembre" />
+          <figcaption class="hero-caption">
+            <span>Para ver en el TV en <strong>Nochebuena</strong> (AirPlay, Chromecast o link directo)</span>
+            <strong>1:30 – 3:00 min</strong>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Before / After Transformation -->
+    <section class="section section-warm">
+      <div class="container">
+        <div class="text-center">
+          <p class="eyebrow">Magia visual, sin caras raras</p>
+          <h2 class="section-title">De una foto real a <span class="accent">escenas de cuento</span></h2>
+          <p class="lead">Usamos animación ilustrada estilo película de cine (no fotorrealismo artificial), para que sus rasgos, sonrisas y ropa se reconozcan al instante y emocionen de verdad.</p>
+        </div>
+        <div class="transform-grid">
+          <article class="media-card">
+            <img src="assets/real-couple.jpg" alt="Foto real enviada por una pareja" />
+            <div class="media-card-body">
+              <div class="media-card-label is-neutral">Paso 1 · Su foto cotidiana</div>
+              <h3 class="media-card-title">“Nos conocimos bajo las luces de diciembre”</h3>
+              <p class="media-card-text">Solo necesitas 1 o 2 fotos claras tomadas con el celular. Nosotros nos encargamos del resto.</p>
+            </div>
+          </article>
+          <article class="media-card">
+            <img src="assets/scene-couple.jpg" alt="Misma pareja transformada en personajes animados de película de cuento" />
+            <div class="media-card-body">
+              <div class="media-card-label">Paso 2 · Personajes de película</div>
+              <h3 class="media-card-title">Convertidos en los protagonistas del cuento</h3>
+              <p class="media-card-text">Revisas y apruebas los personajes y el guion antes de que produzcamos el video final.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="niche-grid">
+          <article class="media-card">
+            <img src="assets/scene-family.jpg" alt="Escena animada de madre abrazando a sus hijos junto a la chimenea" />
+            <div class="media-card-body">
+              <div class="media-card-label">Para mamá y papás</div>
+              <h3 class="media-card-title">El regalo que hace llorar a toda la mesa</h3>
+              <p class="media-card-text">Perfecto si estás en otra ciudad o en el exterior y quieres estar presente el 24.</p>
+            </div>
+          </article>
+          <article class="media-card">
+            <img src="assets/older-couple-lights.jpg" alt="Pareja mayor bajo luces cálidas y cielo estrellado" />
+            <div class="media-card-body">
+              <div class="media-card-label">Para esposa, esposo o pareja</div>
+              <h3 class="media-card-title">Más allá de otro perfume o bono</h3>
+              <p class="media-card-text">Una frase tuya sobre su historia se convierte en una escena inolvidable.</p>
+            </div>
+          </article>
+          <article class="media-card">
+            <img src="assets/kids-magic.jpg" alt="Niños con linterna mágica frente al árbol de Navidad" />
+            <div class="media-card-body">
+              <div class="media-card-label">Para hijos y abuelos</div>
+              <h3 class="media-card-title">Los pequeños convertidos en héroes</h3>
+              <p class="media-card-text">Con sus nombres, juguetes favoritos y mascota incluida sin costo adicional.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Storyboard Preview Player -->
+    <section class="section" id="muestra">
+      <div class="container container-narrow">
+        <div class="text-center">
+          <p class="eyebrow">Así se siente verla</p>
+          <h2 class="section-title">Previsualización de una <span class="accent">película de ejemplo</span></h2>
+          <p class="lead">Toca los capítulos o activa la música ambiental para sentir el ritmo cinematográfico (narración en voz cálida española incluida en el archivo final).</p>
+        </div>
+
+        <div class="cinema-frame" id="cinema-player" role="region" aria-label="Reproductor de muestra de película navideña">
+          <div class="cinema-slide is-active is-playing">
+            <img src="assets/scene-couple.jpg" alt="Escena 1: el encuentro en diciembre" />
+          </div>
+          <div class="cinema-slide">
+            <img src="assets/older-couple-lights.jpg" alt="Escena 2: años juntos bajo las luces" />
+          </div>
+          <div class="cinema-slide">
+            <img src="assets/scene-family.jpg" alt="Escena 3: el abrazo familiar en casa" />
+          </div>
+          <div class="cinema-slide">
+            <img src="assets/hero-tv-couple.jpg" alt="Escena 4: viendo la película en el televisor" />
+          </div>
+          <div class="cinema-vignette"></div>
+          <p class="cinema-subtitle" id="cinema-subtitle"></p>
+          <div class="cinema-controls">
+            <button type="button" class="cinema-btn" id="cinema-play-btn">Pausar</button>
+            <div class="cinema-progress" aria-hidden="true">
+              <div class="cinema-progress-fill" id="cinema-progress-fill"></div>
+            </div>
+            <button type="button" class="cinema-btn" id="cinema-audio-btn">Música: OFF</button>
+          </div>
+        </div>
+
+        <div class="cinema-scene-dots" role="tablist" aria-label="Escenas de ejemplo">
+          <button type="button" class="scene-dot is-active">1. El comienzo</button>
+          <button type="button" class="scene-dot">2. Su historia</button>
+          <button type="button" class="scene-dot">3. Familia</button>
+          <button type="button" class="scene-dot">4. Nochebuena</button>
+        </div>
+
+        <div class="text-center" style="margin-top:26px;">
+          <a href="crear.html" class="btn btn-primary btn-lg">Armar mi historia en 2 minutos →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Step Process -->
+    <section class="section section-warm" id="como-funciona">
+      <div class="container">
+        <div class="text-center">
+          <p class="eyebrow">Sin enredos técnicos</p>
+          <h2 class="section-title">¿Cómo nace tu película?</h2>
+          <p class="lead">Un proceso simple en 4 pasos donde tú apruebas todo antes de la entrega final.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3>Nos cuentas lo esencial</h3>
+            <p>Eliges para quién es, la ocasión y 3 recuerdos reales en menos de 2 minutos. Sin crear cuenta.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3>Confirmas cupo (50%)</h3>
+            <p>Nos escribes por WhatsApp con tu resumen y tus fotos. Reservas cupo con la mitad por Nequi, Daviplata, Bancolombia o link de pago.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3>Apruebas guion y personajes</h3>
+            <p>En ~1 hora te enviamos el guion y una vista previa con marca de agua. Incluimos 1 ajuste de personajes sin costo.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">4</span>
+            <h3>Recibes lista en ≤24h</h3>
+            <p>Te enviamos el video en HD + el póster digital listo para imprimir o poner bajo el árbol. Borramos tus fotos en 48 horas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing (Perforated 35mm Cinema Film Strips) -->
+    <section class="section" id="precios">
+      <div class="container container-narrow">
+        <div class="text-center">
+          <p class="eyebrow">Precios transparentes</p>
+          <h2 class="section-title">Pago único. <span class="accent">Sin suscripción.</span></h2>
+          <p class="lead">Incluye 2 protagonistas + mascota gratis, narración cálida en español, música cinematográfica, dedicatoria final y póster digital.</p>
+        </div>
+
+        <div class="pricing-stack">
+          <a href="crear.html?plan=130" class="film-card">
+            <div>
+              <h3 class="film-duration">1:30 minutos</h3>
+              <p class="film-desc">Corto esencial · 6 a 8 escenas ilustradas con movimiento 2.5D y narración</p>
+            </div>
+            <div class="film-price-col">
+              <span class="film-price" data-price-tier="130">$89.000 COP</span>
+              <span class="film-subprice">Elegir este plan →</span>
+            </div>
+          </a>
+
+          <a href="crear.html?plan=200" class="film-card">
+            <div>
+              <h3 class="film-duration">2:00 minutos</h3>
+              <p class="film-desc">Historia extendida · 9 a 11 escenas + momentos animados clave</p>
+            </div>
+            <div class="film-price-col">
+              <span class="film-price" data-price-tier="200">$129.000 COP</span>
+              <span class="film-subprice">Elegir este plan →</span>
+            </div>
+          </a>
+
+          <a href="crear.html?plan=300" class="film-card is-featured">
+            <div>
+              <span class="film-badge">Más elegido · Mejor valor</span>
+              <h3 class="film-duration">3:00 minutos</h3>
+              <p class="film-desc">Película completa · 13 a 16 escenas + clímax animado + dedicatoria de cine</p>
+            </div>
+            <div class="film-price-col">
+              <span class="film-price" data-price-tier="300">$139.000 COP</span>
+              <span class="film-subprice" data-price-delta-300>¡Solo $10.000 COP más por 1 min extra! →</span>
+            </div>
+          </a>
+        </div>
+
+        <p class="text-center" style="font-size:13.5px; color:var(--ink-muted); margin-top:16px;">
+          ¿Más de 2 protagonistas? <strong data-price-extra-person>+$15.000 COP</strong> por persona adicional. Las mascotas van gratis.
+        </p>
+
+        <div style="margin-top:44px;">
+          <h3 class="text-center" style="font-family:var(--font-display); font-size:26px; margin:0 0 6px;">Extras para hacer el regalo inolvidable</h3>
+          <p class="text-center" style="font-size:14.5px; color:var(--ink-muted); margin:0;">Agrégalos en el último paso antes de confirmar tu pedido.</p>
+          <div class="upsells-grid">
+            <div class="upsell-row">
+              <div>
+                <h4>Carta personal leída al final</h4>
+                <p>Hasta 400 caracteres leídos con emoción por la narradora sobre la última escena.</p>
+              </div>
+              <span class="upsell-price" data-price-upsell="carta">+$29.000 COP</span>
+            </div>
+            <div class="upsell-row">
+              <div>
+                <h4>Canción original en los créditos</h4>
+                <p>Tema musical creado sobre su historia + archivo MP3 para escuchar siempre.</p>
+              </div>
+              <span class="upsell-price" data-price-upsell="cancion">+$49.000 COP</span>
+            </div>
+            <div class="upsell-row">
+              <div>
+                <h4>Cuento ilustrado en PDF</h4>
+                <p>Álbum de ~10 páginas con sus escenas y textos listo para imprimir o guardar.</p>
+              </div>
+              <span class="upsell-price" data-price-upsell="pdf">+$39.000 COP</span>
+            </div>
+            <div class="upsell-row">
+              <div>
+                <h4>Entrega Express (4 horas)</h4>
+                <p>Prioridad absoluta para compras de último minuto entre el 22 y 24 de diciembre.</p>
+              </div>
+              <span class="upsell-price" data-price-upsell="express">+$45.000 COP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gift Wrap & Dedication -->
+    <section class="section section-warm">
+      <div class="container split-showcase">
+        <img src="assets/gift-tablet.jpg" alt="Caja de regalo roja junto a una tablet reproduciendo la película personalizada" />
+        <div>
+          <p class="eyebrow">Más allá del 24 de diciembre</p>
+          <h2 class="section-title">No es solo un video. Es el momento <span class="accent">que queda grabado.</span></h2>
+          <p class="lead">
+            Te entregamos un archivo HD listo para reproducir en Smart TV, tablet o celular, y un póster imprimible para entregar en mano o enviar por WhatsApp si están lejos.
+          </p>
+          <p style="font-size:14.5px; color:var(--ink-muted); margin-bottom:22px;">
+            <strong>También disponible para:</strong> Año Nuevo 2026 (“Tu Película del Año”), Aniversarios, Cumpleaños, Pedidas de mano y Regalos para mamá o papá.
+          </p>
+          <a href="crear.html" class="btn btn-primary btn-lg">Reservar mi cupo ahora →</a>
+          <div class="pay-strip" style="justify-content:flex-start;">
+            <span class="pay-chip">Nequi</span>
+            <span class="pay-chip">Daviplata</span>
+            <span class="pay-chip">Bancolombia</span>
+            <span class="pay-chip">PSE / Tarjeta</span>
+            <span class="pay-chip">USD Exterior</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & FAQ -->
+    <section class="section">
+      <div class="container container-narrow">
+        <div class="text-center">
+          <p class="eyebrow">Cero letra pequeña</p>
+          <h2 class="section-title">Preguntas frecuentes</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>¿Cuándo debo pedir para tenerla antes de Nochebuena?</summary>
+            <div class="faq-body">Nuestro corte estándar es el <strong>22 de diciembre a las 11:59 p. m. (hora Colombia)</strong> para entregarte el 23 o la mañana del 24. Los días 23 y 24 solo habilitamos cupos limitados con la opción <em>Entrega Express (4h)</em>.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo funciona el pago para estar seguro?</summary>
+            <div class="faq-body">No te pedimos el 100% a ciegas. Pagas <strong>50% para iniciar</strong> tu guion y personajes; te enviamos el guion y una vista previa con marca de agua para que apruebes, y solo pagas el 50% restante al confirmar la entrega en HD limpio.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué pasa con las fotos de mi familia o hijos?</summary>
+            <div class="faq-body">Tus fotos se usan exclusivamente para producir tu película y <strong>se eliminan 48 horas después de la entrega</strong>. Nunca publicamos ninguna historia ni rostro en redes sin tu permiso expreso.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué incluye si quiero ajustar algún detalle?</summary>
+            <div class="faq-body">Antes de renderizar el video final tienes <strong>1 ajuste gratuito de personajes</strong> (pelo, gafas, ropa o rasgos) y aprobación completa del guion. Así evitas sorpresas.</div>
+          </details>
+        </div>
+        <div class="text-center" style="margin-top:24px;">
+          <a href="ayuda.html" class="btn btn-secondary btn-sm">Ver todas las preguntas y garantías</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="section section-crimson text-center">
+      <div class="container container-narrow">
+        <p class="eyebrow">Últimos cupos de Navidad</p>
+        <h2 class="section-title" style="color:#FFFFFF;">Este 24 no regales algo que guardan en un cajón.</h2>
+        <p class="lead">Regala su propia historia en la pantalla del televisor. Responde el cuestionario en 2 minutos y asegura tu cupo por WhatsApp.</p>
+        <a href="crear.html" class="btn btn-lg" style="background:#FFFFFF; color:var(--crimson);">Crear mi película ahora →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand footer-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+            <span>Nuestra Película</span>
+          </div>
+          <p style="max-width:38ch; margin:8px 0 0;">Cortometrajes animados personalizados hechos desde Colombia para toda la familia hispanohablante. Entrega digital en 24h.</p>
+        </div>
+        <div class="footer-links">
+          <strong style="color:#FFFFFF; margin-bottom:4px;">Películas</strong>
+          <a href="crear.html?para=Mi+pareja">Para mi pareja</a>
+          <a href="crear.html?para=Mi+mamá">Para mamá</a>
+          <a href="crear.html?para=Mis+papás">Para papás y abuelos</a>
+          <a href="crear.html?para=Mis+hijos+%2F+familia">Para niños y familia</a>
+        </div>
+        <div class="footer-links">
+          <strong style="color:#FFFFFF; margin-bottom:4px;">Información</strong>
+          <a href="ayuda.html">Preguntas y privacidad</a>
+          <a href="ayuda.html#garantia">Garantía y cambios</a>
+          <a href="crear.html">Crear mi película</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Nuestra Película · Colombia</span>
+        <span>Privacidad: fotos eliminadas 48h después de entregar.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
