@@ -309,6 +309,7 @@ button {
 .avatar-stack {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .avatar-stack img {
@@ -318,6 +319,7 @@ button {
   object-fit: cover;
   border: 2.5px solid #ffffff;
   margin-left: -12px;
+  flex-shrink: 0;
 }
 
 .avatar-stack img:first-child {
@@ -327,6 +329,7 @@ button {
 .avatar-meta {
   font-size: 16px;
   line-height: 1.25;
+  min-width: 0;
 }
 
 .avatar-meta strong {
@@ -1221,8 +1224,16 @@ button {
   .knopf-klein { font-size: 14px; padding: 7px 14px; min-height: 40px; }
   .band { margin: 0 -10px; }
   .band-row img { width: 220px; }
-  .kino-frame { margin: 0 -22px; }
-  .kino-play-big { width: 72px; height: 72px; }
+  .kino-frame { margin: 0 -22px; aspect-ratio: auto; }
+  .kino-frame .cinema-slide { position: relative; display: none; aspect-ratio: 16 / 9; }
+  .kino-frame .cinema-slide.is-active { display: block; }
+  .kino-frame .cinema-vignette { display: none; }
+  .kino-play-big { width: 64px; height: 64px; top: 105px; }
+  .cinema-subtitle { position: static; padding: 12px 18px 8px; background: #0f0d0c; font-size: 16px; text-shadow: none; max-width: none; }
+  .cinema-controls { position: static; padding: 10px 16px 14px; background: #0f0d0c; }
+  .avatar-stack img { width: 38px; height: 38px; margin-left: -10px; }
+  .avatar-meta { font-size: 14px; }
+  .avatar-meta strong { font-size: 15.5px; }
   .streifen { grid-template-columns: 1fr; margin: 0 -22px -48px; padding: 52px 22px; }
   .extra-item { grid-template-columns: 112px 1fr; gap: 14px; }
   .extra-thumb { width: 112px; height: 96px; }
