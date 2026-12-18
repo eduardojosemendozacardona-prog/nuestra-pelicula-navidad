@@ -3,384 +3,365 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nuestra Película — Su propia película de Navidad</title>
+  <title>Nuestra Película de Navidad — Con ustedes en el papel principal</title>
   <meta name="description" content="Su propia película animada de Navidad, con ustedes en el papel principal. De sus fotos y recuerdos reales, lista en 24 horas para ver en el televisor este 24 de diciembre." />
   <link rel="canonical" href="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CO" />
   <meta property="og:url" content="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/" />
-  <meta property="og:title" content="Su propia película de Navidad — Con ustedes en el papel principal" />
+  <meta property="og:title" content="Nuestra Película de Navidad — Con ustedes en el papel principal" />
   <meta property="og:description" content="Mándanos sus fotos y su historia. En 24h la ves en el televisor en Nochebuena. Maqueta gratis sin tarjeta." />
   <meta property="og:image" content="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/assets/og-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Su propia película de Navidad — Con ustedes en el papel principal" />
-  <meta name="twitter:description" content="De sus fotos y recuerdos reales a una película animada para ver en familia este 24." />
-  <meta name="twitter:image" content="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/assets/og-preview.jpg" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B81D2D'/%3E%3Cpath d='M11 8v16l12-8z' fill='%23F9E3A6'/%3E%3Cpath d='M24 5l.9 2.6 2.6.9-2.6.9L24 12l-.9-2.6-2.6-.9 2.6-.9z' fill='%23FFF3CC'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8102e'/%3E%3Cpath d='M11 8v16l12-8z' fill='%23ffe270'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gabarito:wght@700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="urgency-bar">
-    <div class="urgency-inner">
-      <span data-urgency-message>Pide hasta el <strong>22 de diciembre</strong> y recíbela lista para el 24</span>
-      <span class="countdown-chip" data-countdown>Entrega en 24h</span>
+  <div class="saal">
+    <!-- SHEET 1: HEADER + HERO (flush top, rounded bottom) -->
+    <div class="blatt blatt-erstes">
+      <header class="kopf">
+        <a href="index.html" class="logo-wordmark" aria-label="Nuestra Película de Navidad">
+          <span class="w-top">Nuestra</span>
+          <span class="w-bot">Película</span>
+        </a>
+        <nav class="kopf-nav" aria-label="Principal">
+          <a href="#pelicula">Ejemplo</a>
+          <a href="#como-nace">Así nace</a>
+          <a href="#precios">Precios</a>
+        </nav>
+        <div class="kopf-actions">
+          <div class="currency-toggle" role="group" aria-label="Moneda">
+            <button type="button" data-currency-btn="COP" aria-pressed="true">COP</button>
+            <button type="button" data-currency-btn="USD" aria-pressed="false">USD</button>
+          </div>
+          <a href="crear.html" class="knopf knopf-klein">
+            <span class="cta-full">Crear mi película</span>
+            <span class="cta-short">Crear</span>
+          </a>
+        </div>
+      </header>
+
+      <section class="buehne">
+        <div>
+          <h1>Su propia película de Navidad. <span class="rot">Con ustedes en el papel principal.</span></h1>
+          <div class="buehne-aktion">
+            <a href="crear.html" class="knopf knopf-voll">Crear mi película →</a>
+            <div class="buehne-avatars">
+              <div class="avatar-stack">
+                <img src="assets/real-couple.jpg" alt="Protagonista" />
+                <img src="assets/scene-couple.jpg" alt="Personaje" />
+                <img src="assets/scene-family.jpg" alt="Familia" />
+                <img src="assets/older-couple-lights.jpg" alt="Pareja" />
+              </div>
+              <div class="avatar-meta">
+                <strong>Hecha a mano en Colombia</strong>
+                Solo 6 cupos diarios antes del 24
+              </div>
+            </div>
+            <ul class="check-list">
+              <li><span class="ok">✓</span><span>Maqueta de portada gratis, sin tarjeta</span></li>
+              <li><span class="ok">✓</span><span>Pide hasta el 22.12 · Lista para el 24</span></li>
+            </ul>
+          </div>
+        </div>
+        <figure class="buehne-foto">
+          <img src="assets/hero-tv-couple.jpg" alt="Laura y Mateo viendo su película de Navidad en el televisor de la sala" />
+          <figcaption class="buehne-foto-cap">Escena de Laura y Mateo · Nochebuena en la sala</figcaption>
+        </figure>
+      </section>
     </div>
+
+    <!-- FULL-BLEED #c8102e DOUBLE-ROW MARQUEE FILMSTRIP -->
+    <div class="band" aria-hidden="true">
+      <div class="band-row is-left">
+        <img src="assets/scene-couple.jpg" alt="" />
+        <img src="assets/scene-family.jpg" alt="" />
+        <img src="assets/older-couple-lights.jpg" alt="" />
+        <img src="assets/kids-magic.jpg" alt="" />
+        <img src="assets/gift-tablet.jpg" alt="" />
+        <img src="assets/scene-couple.jpg" alt="" />
+        <img src="assets/scene-family.jpg" alt="" />
+        <img src="assets/older-couple-lights.jpg" alt="" />
+        <img src="assets/kids-magic.jpg" alt="" />
+        <img src="assets/gift-tablet.jpg" alt="" />
+      </div>
+      <div class="band-row is-right">
+        <img src="assets/kids-magic.jpg" alt="" />
+        <img src="assets/older-couple-lights.jpg" alt="" />
+        <img src="assets/gift-tablet.jpg" alt="" />
+        <img src="assets/scene-couple.jpg" alt="" />
+        <img src="assets/scene-family.jpg" alt="" />
+        <img src="assets/kids-magic.jpg" alt="" />
+        <img src="assets/older-couple-lights.jpg" alt="" />
+        <img src="assets/gift-tablet.jpg" alt="" />
+        <img src="assets/scene-couple.jpg" alt="" />
+        <img src="assets/scene-family.jpg" alt="" />
+      </div>
+    </div>
+
+    <!-- SHEET 2: PHOTO -> CHARACTERS (3-col Polaroid Collages) -->
+    <section class="blatt">
+      <h2>De su foto salen los personajes.</h2>
+      <div class="collage-grid">
+        <div class="collage">
+          <img class="collage-main" src="assets/scene-couple.jpg" alt="Pareja como personajes de cuento" loading="lazy" />
+          <div class="abzug"><img src="assets/real-couple.jpg" alt="Foto real de pareja" loading="lazy" /></div>
+        </div>
+        <div class="collage">
+          <img class="collage-main" src="assets/older-couple-lights.jpg" alt="Pareja mayor bajo luces cálidas" loading="lazy" />
+          <div class="abzug"><img src="assets/hero-tv-couple.jpg" alt="Pareja en casa" loading="lazy" /></div>
+        </div>
+        <div class="collage">
+          <img class="collage-main" src="assets/scene-family.jpg" alt="Madre abrazando a sus hijos" loading="lazy" />
+          <div class="abzug"><img src="assets/kids-magic.jpg" alt="Escena familiar mágica" loading="lazy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 3: EXAMPLE FILM (flush bleed + big crimson play button) -->
+    <section class="blatt blatt-kino" id="pelicula">
+      <div class="kino-frame" id="cinema-player" role="region" aria-label="Recorrido de película de ejemplo">
+        <div class="cinema-slide is-active is-playing">
+          <img src="assets/scene-couple.jpg" alt="Escena 1: el comienzo" />
+        </div>
+        <div class="cinema-slide">
+          <img src="assets/older-couple-lights.jpg" alt="Escena 2: su historia" />
+        </div>
+        <div class="cinema-slide">
+          <img src="assets/scene-family.jpg" alt="Escena 3: la familia" />
+        </div>
+        <div class="cinema-slide">
+          <img src="assets/hero-tv-couple.jpg" alt="Escena 4: Nochebuena" />
+        </div>
+        <div class="cinema-vignette"></div>
+        <button type="button" class="kino-play-big" id="cinema-big-play" aria-label="Reproducir o pausar ejemplo">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <p class="cinema-subtitle" id="cinema-subtitle"></p>
+        <div class="cinema-controls">
+          <button type="button" class="cinema-btn" id="cinema-play-btn" aria-pressed="true">Pausar</button>
+          <div class="cinema-progress" aria-hidden="true">
+            <div class="cinema-progress-fill" id="cinema-progress-fill"></div>
+          </div>
+          <button type="button" class="cinema-btn" id="cinema-audio-btn" aria-pressed="false">Música: OFF</button>
+        </div>
+      </div>
+
+      <div class="kino-bottom">
+        <div>
+          <h2>Laura y Mateo <span class="rot">ya tienen la suya.</span></h2>
+          <div class="cinema-scene-dots" role="tablist" aria-label="Capítulos de ejemplo">
+            <button type="button" class="scene-dot is-active" role="tab" aria-selected="true">1. El comienzo</button>
+            <button type="button" class="scene-dot" role="tab" aria-selected="false">2. Su historia</button>
+            <button type="button" class="scene-dot" role="tab" aria-selected="false">3. Familia</button>
+            <button type="button" class="scene-dot" role="tab" aria-selected="false">4. Nochebuena</button>
+          </div>
+        </div>
+        <a href="crear.html" class="knopf">Crear mi película →</a>
+      </div>
+    </section>
+
+    <!-- SHEET 4: 4-STEP BLACK FILMSTRIP -->
+    <section class="blatt" id="como-nace">
+      <h2>Así nace su película.</h2>
+      <ol class="streifen">
+        <li>
+          <div class="streifen-media"><img src="assets/real-couple.jpg" alt="Cuéntanos su historia" loading="lazy" /></div>
+          <h3>Nos cuentas cómo empezó todo.</h3>
+        </li>
+        <li>
+          <div class="streifen-media">
+            <div class="streifen-pair">
+              <img src="assets/scene-couple.jpg" alt="Personaje 1" loading="lazy" />
+              <img src="assets/older-couple-lights.jpg" alt="Personaje 2" loading="lazy" />
+            </div>
+          </div>
+          <h3>De sus fotos salen sus personajes.</h3>
+        </li>
+        <li>
+          <div class="streifen-media streifen-plakat">
+            <div class="streifen-plakat-card"><img src="assets/scene-family.jpg" alt="Portada de película" loading="lazy" /></div>
+          </div>
+          <h3>Al instante ves la portada.</h3>
+        </li>
+        <li>
+          <div class="streifen-media"><img src="assets/hero-tv-couple.jpg" alt="Entrega en 24 horas" loading="lazy" /></div>
+          <h3>Máximo 24h tras aprobar el guion, llega su película.</h3>
+        </li>
+      </ol>
+    </section>
+
+    <!-- SHEET 5: "TEN LOS PAÑUELOS A LA MANO." (3-col borderless on white!) -->
+    <section class="blatt">
+      <h2>Ten los pañuelos <span class="rot">a la mano.</span></h2>
+      <div class="stimmen-grid">
+        <article class="stimme">
+          <img src="assets/older-couple-lights.jpg" alt="Historia de pareja" loading="lazy" />
+          <div class="sterne" aria-hidden="true">★★★★★</div>
+          <h3>Para tu pareja</h3>
+          <p>“El primer encuentro, el chiste interno que solo ustedes entienden y todo lo que han construido juntos en la pantalla del TV.”</p>
+          <div class="stimme-meta"><strong>Esposa, esposo o novio/a</strong> · 2 a 30+ años</div>
+        </article>
+        <article class="stimme">
+          <img src="assets/scene-family.jpg" alt="Historia para mamá" loading="lazy" />
+          <div class="sterne" aria-hidden="true">★★★★★</div>
+          <h3>Para mamá y papás</h3>
+          <p>“Si estás lejos o en otro país, les mandas el link por WhatsApp y ven su propia película juntos en videollamada este 24.”</p>
+          <div class="stimme-meta"><strong>Familia y abuelos</strong> · Mascotas gratis</div>
+        </article>
+        <article class="stimme">
+          <img src="assets/kids-magic.jpg" alt="Historia para hijos" loading="lazy" />
+          <div class="sterne" aria-hidden="true">★★★★★</div>
+          <h3>Para tus hijos</h3>
+          <p>“Sus nombres, su juguete favorito y su mascota convertidos en los héroes de su propio cuento de Nochebuena.”</p>
+          <div class="stimme-meta"><strong>Cuento infantil</strong> · Narración cálida</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SHEET 6: DEDICATION (right edge-bleed photo!) -->
+    <section class="blatt blatt-widmung">
+      <div class="blatt-widmung-text">
+        <h2>Al final va <span class="rot">tu dedicatoria.</span></h2>
+        <p>Con tu mensaje en pantalla y el póster listo para imprimir o enviar por WhatsApp la noche del 24.</p>
+      </div>
+      <img src="assets/gift-tablet.jpg" alt="Caja de regalo roja junto a una tablet reproduciendo la película" loading="lazy" />
+    </section>
+
+    <!-- SHEET 7: PROPORTIONAL 3fr : 4fr : 6fr PRICING + 2x2 UPSELLS -->
+    <section class="blatt" id="precios">
+      <h2>Pagas una sola vez. <span class="rot">Sin suscripción.</span></h2>
+      <div class="preis-grid">
+        <a href="crear.html?plan=130" class="preis-item">
+          <div class="preis-streifen is-3">
+            <img src="assets/scene-couple.jpg" alt="" loading="lazy" />
+            <img src="assets/scene-family.jpg" alt="" loading="lazy" />
+            <img src="assets/hero-tv-couple.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="preis-dur">1:30 minutos</div>
+          <div class="preis-val" data-price-tier="130">$89.000 COP</div>
+        </a>
+
+        <a href="crear.html?plan=200" class="preis-item">
+          <div class="preis-streifen is-4">
+            <img src="assets/real-couple.jpg" alt="" loading="lazy" />
+            <img src="assets/scene-couple.jpg" alt="" loading="lazy" />
+            <img src="assets/older-couple-lights.jpg" alt="" loading="lazy" />
+            <img src="assets/hero-tv-couple.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="preis-dur">2:00 minutos</div>
+          <div class="preis-val" data-price-tier="200">$119.000 COP</div>
+        </a>
+
+        <a href="crear.html?plan=300" class="preis-item">
+          <span class="preis-badge">Más elegido</span>
+          <div class="preis-streifen is-6">
+            <img src="assets/real-couple.jpg" alt="" loading="lazy" />
+            <img src="assets/scene-couple.jpg" alt="" loading="lazy" />
+            <img src="assets/older-couple-lights.jpg" alt="" loading="lazy" />
+            <img src="assets/scene-family.jpg" alt="" loading="lazy" />
+            <img src="assets/kids-magic.jpg" alt="" loading="lazy" />
+            <img src="assets/hero-tv-couple.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="preis-dur">3:00 minutos</div>
+          <div class="preis-val"><span data-price-tier="300">$139.000 COP</span> · <span style="font-size:15px; color:var(--marke);" data-price-delta-300>¡Solo $20.000 COP más!</span></div>
+        </a>
+      </div>
+
+      <p class="preis-note">
+        Incluye 2 protagonistas + mascota gratis, narración cálida en español colombiano/neutro y música de cine. Persona extra: <strong data-price-extra-person>+$15.000 COP</strong>.
+      </p>
+
+      <h3 class="extras-title">Más para sorprender al abrirlo</h3>
+      <div class="extras-grid">
+        <div class="extra-item">
+          <div class="extra-thumb">
+            <img src="assets/scene-couple.jpg" alt="Canción en los créditos" loading="lazy" />
+            <span class="extra-play-badge" aria-hidden="true">▶</span>
+          </div>
+          <div>
+            <h4>Canción en los créditos</h4>
+            <p>Tema original sobre su historia + archivo MP3.</p>
+            <div class="extra-price" data-price-upsell="cancion">+$49.000 COP</div>
+          </div>
+        </div>
+        <div class="extra-item">
+          <div class="extra-thumb">
+            <img src="assets/gift-tablet.jpg" alt="Libro ilustrado PDF" loading="lazy" />
+          </div>
+          <div>
+            <h4>Tu libro ilustrado en PDF</h4>
+            <p>Cuento de ~10 páginas listo para imprimir.</p>
+            <div class="extra-price" data-price-upsell="pdf">+$39.000 COP</div>
+          </div>
+        </div>
+        <div class="extra-item">
+          <div class="extra-thumb is-graphic" aria-hidden="true">✉</div>
+          <div>
+            <h4>Tu carta leída en la película</h4>
+            <p>Hasta 400 caracteres leídos sobre el cierre.</p>
+            <div class="extra-price" data-price-upsell="carta">+$29.000 COP</div>
+          </div>
+        </div>
+        <div class="extra-item">
+          <div class="extra-thumb is-graphic" aria-hidden="true">⚡</div>
+          <div>
+            <h4>Entrega Express (4 horas)</h4>
+            <p>Prioridad entre el 22 y el 24 de diciembre.</p>
+            <div class="extra-price" data-price-upsell="express">+$45.000 COP</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 8: GUARANTEE ROSETTE + PAYMENT TILES -->
+    <section class="blatt schluss">
+      <div class="rosette">
+        <strong>50 / 50</strong>
+        <span>Sin riesgo</span>
+      </div>
+      <h2>Si no te gusta, <span class="rot">te devolvemos tu plata.</span></h2>
+      <p>Pagas 50% para reservar y el otro 50% solo cuando apruebes el guion y la muestra con marca de agua. Si no entregamos antes del 24 a las 4:00 p. m., devolución del 100%.</p>
+      <a href="crear.html" class="knopf knopf-voll">Crear mi película →</a>
+      <div class="pay-tiles">
+        <div class="pay-tile">Nequi</div>
+        <div class="pay-tile">Daviplata</div>
+        <div class="pay-tile">Bancolombia</div>
+        <div class="pay-tile">Bold</div>
+        <div class="pay-tile">PSE</div>
+        <div class="pay-tile">USD / PayPal</div>
+      </div>
+    </section>
+
+    <!-- FOOTER SHEET (rounded top, flush bottom) -->
+    <footer class="blatt blatt-letztes">
+      <div class="fusszeile">
+        <div class="fusszeile-links">
+          <a href="crear.html?para=Mi+pareja">Para mi pareja</a>
+          <a href="crear.html?para=Mis+hijos+%2F+familia">Para niños</a>
+          <a href="crear.html?para=Mi+mamá">Para mamá</a>
+          <a href="crear.html?para=Mis+papás">Para mis papás</a>
+          <a href="crear.html?para=Mis+abuelos">Para mis abuelos</a>
+          <a href="ayuda.html">Ayuda y privacidad (48h)</a>
+        </div>
+        <div class="fusszeile-copy">
+          <span>© 2026 Nuestra Película · Colombia</span>
+          <span>Navidad · Fin de Año 2026 / Bienvenido 2027 · Aniversarios</span>
+        </div>
+      </div>
+    </footer>
   </div>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="index.html" class="brand" aria-label="Nuestra Película inicio">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 6.5v11l9.5-5.5z"/>
-            <path d="M18.5 3l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z" fill="#FFF3CC"/>
-          </svg>
-        </span>
-        <span>Nuestra Película</span>
-      </a>
-      <nav class="header-nav" aria-label="Principal">
-        <a href="#pelicula">Ver ejemplo</a>
-        <a href="#como-nace">Así nace</a>
-        <a href="#precios">Precios</a>
-      </nav>
-      <div class="header-actions">
-        <div class="currency-toggle" role="group" aria-label="Moneda">
-          <button type="button" data-currency-btn="COP" aria-pressed="true">COP</button>
-          <button type="button" data-currency-btn="USD" aria-pressed="false">USD</button>
-        </div>
-        <a href="crear.html" class="btn btn-primary btn-sm"><span class="cta-full">Crear mi película</span><span class="cta-short">Crear</span></a>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <!-- 1. Hero (Single Column Centered — Joshua Mirror) -->
-    <section class="j-hero">
-      <div class="container">
-        <h1 class="j-h1">
-          Su propia película de Navidad.
-          <span class="crimson">Con ustedes en el papel principal.</span>
-        </h1>
-
-        <figure class="j-hero-media">
-          <img src="assets/hero-tv-couple.jpg" alt="Laura y Mateo viendo su película animada de Navidad en el televisor de la sala" />
-          <figcaption class="j-hero-caption">
-            Laura y Mateo la noche del 24 en la sala, viendo su propia película en el televisor.
-          </figcaption>
-        </figure>
-
-        <div class="j-cta-stack">
-          <a href="crear.html" class="btn btn-primary btn-lg">Crear mi película →</a>
-          <div class="j-trust-row">
-            <span><b class="j-check">✓</b> Maqueta de portada gratis, sin tarjeta</span>
-            <span><b class="j-check">✓</b> Pide hasta el 22.12 · Lista para el 24</span>
-          </div>
-          <div class="j-trust-row" style="font-size:13px; color:var(--ink-subtle);">
-            <span>50% para reservar, 50% al aprobar la muestra</span>
-            <span>·</span>
-            <span>Solo 6 cupos diarios en Colombia</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Photo -> Characters -->
-    <section class="j-section">
-      <div class="container">
-        <h2 class="j-h2">De su foto salen <span class="crimson">los personajes.</span></h2>
-        <p class="j-sub">Nos mandas fotos normales del celular. Las convertimos en personajes de cuento que sí se parecen a ustedes.</p>
-
-        <div class="pair-grid">
-          <article class="pair-card">
-            <img src="assets/real-couple.jpg" alt="Foto real enviada desde el celular" loading="lazy" />
-            <div class="pair-card-cap">Su foto real del celular</div>
-          </article>
-          <article class="pair-card">
-            <img src="assets/scene-couple.jpg" alt="Misma pareja convertida en personajes animados de Navidad" loading="lazy" />
-            <div class="pair-card-cap"><span>→</span> Su película de cuento</div>
-          </article>
-        </div>
-
-        <div class="mini-gallery-3">
-          <article class="pair-card">
-            <img src="assets/older-couple-lights.jpg" alt="Pareja mayor abrazada bajo luces cálidas" loading="lazy" />
-            <div class="pair-card-cap">Para mi esposa o esposo</div>
-          </article>
-          <article class="pair-card">
-            <img src="assets/scene-family.jpg" alt="Mamá abrazando a sus hijos en Navidad" loading="lazy" />
-            <div class="pair-card-cap">Para mamá y papás</div>
-          </article>
-          <article class="pair-card">
-            <img src="assets/kids-magic.jpg" alt="Niños con linterna mágica frente al árbol" loading="lazy" />
-            <div class="pair-card-cap">Para los niños y abuelos</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Sample Movie Player -->
-    <section class="j-section" id="pelicula">
-      <div class="container">
-        <h2 class="j-h2">Laura y Mateo <span class="crimson">ya tienen la suya.</span></h2>
-        <p class="j-sub">Toca los capítulos para sentir el ritmo. En tu entrega final va con narración cálida en español colombiano/neutro y música de cine.</p>
-
-        <div class="cinema-frame" id="cinema-player" role="region" aria-label="Ejemplo de película navideña">
-          <div class="cinema-slide is-active is-playing">
-            <img src="assets/scene-couple.jpg" alt="Escena 1: el encuentro en diciembre" />
-          </div>
-          <div class="cinema-slide">
-            <img src="assets/older-couple-lights.jpg" alt="Escena 2: años juntos bajo las luces" />
-          </div>
-          <div class="cinema-slide">
-            <img src="assets/scene-family.jpg" alt="Escena 3: el abrazo familiar en casa" />
-          </div>
-          <div class="cinema-slide">
-            <img src="assets/hero-tv-couple.jpg" alt="Escena 4: viendo la película en el televisor" />
-          </div>
-          <div class="cinema-vignette"></div>
-          <p class="cinema-subtitle" id="cinema-subtitle"></p>
-          <div class="cinema-controls">
-            <button type="button" class="cinema-btn" id="cinema-play-btn" aria-pressed="true">Pausar</button>
-            <div class="cinema-progress" aria-hidden="true">
-              <div class="cinema-progress-fill" id="cinema-progress-fill"></div>
-            </div>
-            <button type="button" class="cinema-btn" id="cinema-audio-btn" aria-pressed="false">Música: OFF</button>
-          </div>
-        </div>
-
-        <div class="cinema-scene-dots" role="tablist" aria-label="Capítulos de ejemplo">
-          <button type="button" class="scene-dot is-active" role="tab" aria-selected="true">1. El comienzo</button>
-          <button type="button" class="scene-dot" role="tab" aria-selected="false">2. Su historia</button>
-          <button type="button" class="scene-dot" role="tab" aria-selected="false">3. Familia</button>
-          <button type="button" class="scene-dot" role="tab" aria-selected="false">4. Nochebuena</button>
-        </div>
-
-        <div class="j-cta-stack" style="margin-top:28px;">
-          <a href="crear.html" class="btn btn-primary btn-lg">Crear mi película →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. How It's Made -->
-    <section class="j-section" id="como-nace">
-      <div class="container">
-        <h2 class="j-h2">Así nace <span class="crimson">su película.</span></h2>
-
-        <div class="j-steps">
-          <article class="j-step-card">
-            <span class="j-step-num">1</span>
-            <h3>Nos cuentas cómo empezó todo.</h3>
-            <p>Eliges para quién es, la ocasión y nos escribes 3 recuerdos reales. No toma más de 2 minutos.</p>
-          </article>
-          <article class="j-step-card">
-            <span class="j-step-num">2</span>
-            <h3>De sus fotos salen sus personajes.</h3>
-            <p>Nos mandas 1 o 2 fotos claras por WhatsApp. Las mascotas van incluidas gratis.</p>
-          </article>
-          <article class="j-step-card">
-            <span class="j-step-num">3</span>
-            <h3>Ves la portada y apruebas el guion.</h3>
-            <p>Primero revisas el guion y la muestra con marca de agua (1 ajuste gratis). Solo ahí pagas el otro 50%.</p>
-          </article>
-          <article class="j-step-card">
-            <span class="j-step-num">4</span>
-            <h3>En máximo 24 horas llega su película.</h3>
-            <p>Archivo HD listo para el televisor de la sala + póster para imprimir. Tus fotos se borran a las 48h.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Crimson Rounded Panel (Signature Joshua Block) -->
-    <section class="j-section">
-      <div class="container container-wide">
-        <div class="crimson-panel">
-          <h2 class="j-h2">Ten los pañuelos a la mano.</h2>
-          <p class="j-sub">No es otro perfume ni un bono que se olvida en enero. Es la historia de ustedes en la pantalla grande de la casa.</p>
-
-          <div class="moments-grid">
-            <article class="moment-card">
-              <img src="assets/older-couple-lights.jpg" alt="Historia de pareja" loading="lazy" />
-              <div class="moment-body">
-                <h4>Para tu pareja</h4>
-                <p>El primer encuentro, esa risa que solo entienden los dos y lo que han construido juntos.</p>
-              </div>
-            </article>
-            <article class="moment-card">
-              <img src="assets/scene-family.jpg" alt="Historia para mamá" loading="lazy" />
-              <div class="moment-body">
-                <h4>Para mamá o tus papás</h4>
-                <p>Si estás lejos o en otro país, les mandas el link y la ven juntos en videollamada.</p>
-              </div>
-            </article>
-            <article class="moment-card">
-              <img src="assets/kids-magic.jpg" alt="Historia para niños" loading="lazy" />
-              <div class="moment-body">
-                <h4>Para tus hijos</h4>
-                <p>Sus nombres, su juguete favorito y su mascota convertidos en los héroes de la noche.</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Dedication -->
-    <section class="j-section">
-      <div class="container">
-        <h2 class="j-h2">Al final va <span class="crimson">tu dedicatoria.</span></h2>
-        <p class="j-sub">Con tu mensaje en pantalla y el póster listo para poner bajo el árbol o enviar por WhatsApp.</p>
-        <div class="dedication-card">
-          <img src="assets/gift-tablet.jpg" alt="Caja de regalo roja junto a una tablet reproduciendo la película" loading="lazy" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Pricing -->
-    <section class="j-section" id="precios">
-      <div class="container container-narrow">
-        <h2 class="j-h2">Pagas una sola vez. <span class="crimson">Sin suscripción.</span></h2>
-        <p class="j-sub">Incluye 2 protagonistas + mascota gratis, voz cálida en español colombiano/neutro, música de cine, dedicatoria y póster digital.</p>
-
-        <div class="pricing-stack">
-          <a href="crear.html?plan=130" class="film-card">
-            <div>
-              <h3 class="film-duration">1:30 minutos</h3>
-              <p class="film-desc">6 a 8 escenas con movimiento y narración</p>
-            </div>
-            <div class="film-price-col">
-              <span class="film-price" data-price-tier="130">$89.000 COP</span>
-              <span class="film-subprice">Elegir →</span>
-            </div>
-          </a>
-
-          <a href="crear.html?plan=200" class="film-card">
-            <div>
-              <h3 class="film-duration">2:00 minutos</h3>
-              <p class="film-desc">9 a 11 escenas + momentos animados clave</p>
-            </div>
-            <div class="film-price-col">
-              <span class="film-price" data-price-tier="200">$119.000 COP</span>
-              <span class="film-subprice">Elegir →</span>
-            </div>
-          </a>
-
-          <a href="crear.html?plan=300" class="film-card is-featured">
-            <div>
-              <span class="film-badge">Más elegido</span>
-              <h3 class="film-duration">3:00 minutos</h3>
-              <p class="film-desc">13 a 16 escenas + clímax animado + dedicatoria final</p>
-            </div>
-            <div class="film-price-col">
-              <span class="film-price" data-price-tier="300">$139.000 COP</span>
-              <span class="film-subprice" data-price-delta-300>¡Solo $20.000 COP más por 1 min extra! →</span>
-            </div>
-          </a>
-        </div>
-
-        <p style="text-align:center; font-size:13.5px; color:var(--ink-muted); margin-top:14px;">
-          ¿Más de 2 personas? <strong data-price-extra-person>+$15.000 COP</strong> por persona extra. Mascotas gratis.
-        </p>
-
-        <!-- 8. Upsells -->
-        <div style="margin-top:44px;">
-          <h3 class="j-h2" style="font-size:clamp(22px, 3vw, 30px);">Más para <span class="crimson">sorprender al abrirlo</span></h3>
-          <div class="upsells-grid">
-            <div class="upsell-row">
-              <div>
-                <h4>Canción en los créditos</h4>
-                <p>Tema original sobre su historia + MP3 para guardar siempre.</p>
-              </div>
-              <span class="upsell-price" data-price-upsell="cancion">+$49.000 COP</span>
-            </div>
-            <div class="upsell-row">
-              <div>
-                <h4>Tu libro ilustrado en PDF</h4>
-                <p>Cuento de ~10 páginas con sus escenas, listo para imprimir.</p>
-              </div>
-              <span class="upsell-price" data-price-upsell="pdf">+$39.000 COP</span>
-            </div>
-            <div class="upsell-row">
-              <div>
-                <h4>Tu carta leída en la película</h4>
-                <p>Hasta 400 caracteres leídos con emoción sobre el cierre.</p>
-              </div>
-              <span class="upsell-price" data-price-upsell="carta">+$29.000 COP</span>
-            </div>
-            <div class="upsell-row">
-              <div>
-                <h4>Entrega Express (4 horas)</h4>
-                <p>Prioridad para pedidos de último minuto entre el 22 y el 24.</p>
-              </div>
-              <span class="upsell-price" data-price-upsell="express">+$45.000 COP</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 9. Guarantee & Deadline -->
-    <section class="j-section">
-      <div class="container container-narrow">
-        <div class="guarantee-box">
-          <h2 class="j-h2">Si no te gusta, <span class="crimson">te devolvemos tu plata.</span></h2>
-          <p class="j-sub" style="margin-bottom:24px;">
-            Pagas <strong>50% para reservar</strong> y el <strong>50% restante solo cuando apruebes el guion y la muestra con marca de agua</strong>. Si no alcanzamos a entregar antes del <strong>24 de diciembre a las 4:00 p. m.</strong>, te devolvemos el 100%.
-          </p>
-          <a href="crear.html" class="btn btn-primary btn-lg">Crear mi película →</a>
-          <div class="pay-strip">
-            <span class="pay-chip">Nequi</span>
-            <span class="pay-chip">Daviplata</span>
-            <span class="pay-chip">Bancolombia</span>
-            <span class="pay-chip">Bold / PSE</span>
-            <span class="pay-chip">Tarjetas USD</span>
-            <span class="pay-chip">PayPal</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container container-wide">
-      <div class="footer-grid">
-        <div>
-          <div class="brand footer-brand">
-            <span class="brand-mark" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 6.5v11l9.5-5.5z"/>
-                <path d="M18.5 3l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z" fill="#FFF3CC"/>
-              </svg>
-            </span>
-            <span>Nuestra Película</span>
-          </div>
-          <p style="max-width:36ch; margin:8px 0 0;">Hecho en Colombia. Tus fotos se eliminan 48 horas después de entregar tu película.</p>
-        </div>
-        <div class="footer-links">
-          <strong style="color:#FFFFFF; margin-bottom:4px;">Ideas de regalo</strong>
-          <a href="crear.html?para=Mi+pareja">Regalo para mi pareja</a>
-          <a href="crear.html?para=Mis+hijos+%2F+familia">Regalo para niños</a>
-          <a href="crear.html?para=Mi+mamá">Regalo para mamá</a>
-          <a href="crear.html?para=Mis+papás">Regalo para mis papás</a>
-          <a href="crear.html?para=Mis+abuelos">Regalo para mis abuelos</a>
-        </div>
-        <div class="footer-links">
-          <strong style="color:#FFFFFF; margin-bottom:4px;">Ayuda y datos</strong>
-          <a href="ayuda.html">Preguntas y contacto</a>
-          <a href="ayuda.html#garantia">Garantía y privacidad (48h)</a>
-          <a href="crear.html">Crear mi película</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 Nuestra Película · Colombia</span>
-        <span>Navidad · Fin de Año 2026 / Bienvenido 2027 · Aniversarios</span>
-      </div>
-    </div>
-  </footer>
-
   <script src="app.js"></script>
+  <script>
+    document.getElementById('cinema-big-play')?.addEventListener('click', () => {
+      document.getElementById('cinema-play-btn')?.click();
+      document.getElementById('cinema-big-play')?.classList.toggle('is-hidden');
+    });
+  </script>
 </body>
 </html>
