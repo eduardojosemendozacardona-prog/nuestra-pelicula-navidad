@@ -3,9 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crear mi película — Nuestra Película</title>
-  <meta name="description" content="Personaliza tu película animada en menos de 2 minutos. Vista previa del póster sin tarjeta y reserva directa por WhatsApp." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B21B2B'/%3E%3Cpath d='M12 8v16l13-8z' fill='%23F9E3A6'/%3E%3C/svg%3E" />
+  <title>Armar mi película — Nuestra Película</title>
+  <meta name="description" content="Personaliza tu película animada en menos de 2 minutos. Maqueta de portada sin tarjeta y reserva directa por WhatsApp." />
+  <link rel="canonical" href="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/crear.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:url" content="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/crear.html" />
+  <meta property="og:title" content="Arma tu película animada — Nuestra Película" />
+  <meta property="og:description" content="Tardas 2 minutos. Ve la maqueta de su portada y reserva tu cupo antes del 22 de diciembre." />
+  <meta property="og:image" content="https://eduardojosemendozacardona-prog.github.io/nuestra-pelicula-navidad/assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B21B2B'/%3E%3Cpath d='M11 8v16l12-8z' fill='%23F9E3A6'/%3E%3Cpath d='M24 5l.9 2.6 2.6.9-2.6.9L24 12l-.9-2.6-2.6-.9 2.6-.9z' fill='%23FFF3CC'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -14,8 +22,8 @@
 <body>
   <div class="urgency-bar">
     <div class="urgency-inner">
-      <span>Pide hasta el <strong>22 de diciembre</strong> · Listo para el 24</span>
-      <span class="countdown-chip" data-countdown>Cierre: 4d 10h</span>
+      <span data-urgency-message>Pide hasta el <strong>22 de diciembre</strong> y recíbela lista para el 24</span>
+      <span class="countdown-chip" data-countdown>Entrega en 24h</span>
     </div>
   </div>
 
@@ -23,7 +31,10 @@
     <div class="container header-inner">
       <a href="index.html" class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 6.5v11l9.5-5.5z"/>
+            <path d="M18.5 3l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z" fill="#FFF3CC"/>
+          </svg>
         </span>
         <span>Nuestra Película</span>
       </a>
@@ -39,7 +50,7 @@
 
   <main class="quiz-shell">
     <div class="container">
-      <div class="quiz-card" id="quiz-root" aria-live="polite">
+      <div class="quiz-card" id="quiz-root">
         <!-- Rendered by app.js -->
       </div>
     </div>
