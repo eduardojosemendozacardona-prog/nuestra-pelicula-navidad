@@ -511,8 +511,8 @@ function initQuiz() {
       `*Total estimado:* ${formatMoney(calcTotal(curr), curr)}`,
       ``,
       state.buyerName
-        ? `Mi nombre es ${state.buyerName}. ¿Confirmas cupo para iniciar con el 50% y enviarte las fotos?`
-        : `¿Confirmas cupo para iniciar con el 50% y enviarte las fotos?`,
+        ? `Mi nombre es ${state.buyerName}. Quiero recibir primero la previa gratis de nuestros personajes por aquí antes de reservar con el 50%.`
+        : `Quiero recibir primero la previa gratis de nuestros personajes por aquí antes de reservar con el 50%.`,
     ];
     return lines.join('\n');
   }
