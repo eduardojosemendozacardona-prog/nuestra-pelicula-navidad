@@ -5,7 +5,8 @@
 
 const CONFIG = {
   brandName: 'Nuestra Película',
-  whatsappNumber: '573000000000', // <-- REEMPLAZA con tu número real sin + ni espacios (ej: 573101234567)
+  whatsappNumber: '573148641874', // WhatsApp real de Colombia (+57 314 864 1874)
+  sheetWebhookUrl: '', // <-- OPCIONAL: pega aquí la URL /exec de Apps Script para guardar privado en Google Sheets
   paymentLink: '', // <-- OPCIONAL: pega aquí tu link de Bold / Wompi si lo activas
   standardCutoffIso: '2026-12-22T23:59:59-05:00',
   christmasEveIso: '2026-12-24T16:00:00-05:00',
@@ -487,7 +488,67 @@ function initQuiz() {
     return total;
   }
 
+  function getOrderCode() {
+    if (!state.orderCode) {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      state.orderCode = `NP-${rand}`;
+      saveState();
+    }
+    return state.orderCode;
+  }
+
+  function buildOrderPayload() {
+    const curr = getCurrency();
+    const p = CONFIG.prices[curr];
+    const extrasList = Object.keys(state.upsells)
+      .filter((k) => state.upsells[k])
+      .map((k) => `${CONFIG.upsellLabels[k]} (+${formatMoney(p.upsells[k], curr)})`);
+    const total = calcTotal(curr);
+    return {
+      orderCode: getOrderCode(),
+      buyerName: state.buyerName || '',
+      recipient: state.recipient || 'No especificado',
+      occasion: state.occasion || 'Navidad',
+      durationLabel: state.durationLabel || 'No especificado',
+      protagonists: state.protagonists || '2 personas',
+      whereMet: state.whereMet || '',
+      memory: state.memory || '',
+      posterTitle: state.posterTitle || 'Nuestra Historia',
+      dedication: state.dedication || '',
+      planLabel: CONFIG.tierLabels[state.tier],
+      extraPeople: state.extraPeople || 0,
+      extrasText: extrasList.length ? extrasList.join('; ') : 'Ninguno',
+      currency: curr,
+      totalFormatted: formatMoney(total, curr),
+      halfFormatted: formatMoney(total / 2, curr),
+    };
+  }
+
+  async function sendOrderToSheet() {
+    const url = String(CONFIG.sheetWebhookUrl || '').trim();
+    if (!url) return false;
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(buildOrderPayload()),
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function buildShortWhatsAppText() {
+    const code = getOrderCode();
+    const curr = getCurrency();
+    const greeting = state.buyerName ? `¡Hola! Soy ${state.buyerName}.` : '¡Hola!';
+    return `${greeting} Acabo de enviar mi pedido *#${code}* (${CONFIG.tierLabels[state.tier]} · ${formatMoney(calcTotal(curr), curr)}) en ${CONFIG.brandName}.\n\nAquí te mando 1 o 2 fotos para mi previa gratis de personajes antes de reservar con el 50%.`;
+  }
+
   function buildOrderText() {
+    const code = getOrderCode();
     const curr = getCurrency();
     const selectedUpsells = Object.keys(state.upsells)
       .filter((k) => state.upsells[k])
@@ -495,7 +556,7 @@ function initQuiz() {
       .join('\n');
 
     const lines = [
-      `Hola! Quiero encargar mi película personalizada en ${CONFIG.brandName}:`,
+      `¡Hola! Quiero mi película personalizada en ${CONFIG.brandName} (*#${code}*):`,
       ``,
       `*Para:* ${state.recipient || 'No especificado'}`,
       `*Ocasión:* ${state.occasion || 'Navidad'}`,
@@ -517,8 +578,9 @@ function initQuiz() {
     return lines.join('\n');
   }
 
-  function buildWhatsAppUrl() {
-    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(buildOrderText())}`;
+  function buildWhatsAppUrl(useShort = false) {
+    const text = useShort ? buildShortWhatsAppText() : buildOrderText();
+    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
   }
 
   /* Update currency values in-place on Steps 6–7 without destroying input focus */
@@ -872,7 +934,17 @@ function initQuiz() {
       });
     }
 
-    if (waBtn && !isRealWhatsAppConfigured()) {
+    if (waBtn && isRealWhatsAppConfigured() && String(CONFIG.sheetWebhookUrl || '').trim()) {
+      waBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const prev = waBtn.textContent;
+        waBtn.textContent = 'Guardando pedido...';
+        const saved = await sendOrderToSheet();
+        waBtn.textContent = prev;
+        const targetUrl = buildWhatsAppUrl(saved);
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      });
+    } else if (waBtn && !isRealWhatsAppConfigured()) {
       waBtn.addEventListener('click', (e) => {
         e.preventDefault();
         copyText(buildOrderText()).then(() => {
