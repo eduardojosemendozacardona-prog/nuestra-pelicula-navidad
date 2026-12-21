@@ -9,8 +9,8 @@ const CONFIG = {
   whatsappNumber: '573148641874', // +57 314 864 1874
   sheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbxDCmz_0vWrfeD7-9ujkmcw2_rT_J9F86Mu-hQtI3qXygrCuJi9JBE9rPbi5ZKkqYxspQ/exec',
   paymentLink: '', // <-- OPCIONAL: tu link de pago Bold / Wompi
-  standardCutoffIso: '2026-12-22T23:59:59-05:00',
-  christmasEveIso: '2026-12-24T16:00:00-05:00',
+  standardCutoffIso: '2026-12-24T14:00:00-05:00',
+  christmasEveIso: '2026-12-24T14:00:00-05:00',
   prices: {
     COP: {
       code: 'COP',
@@ -162,7 +162,7 @@ function startCountdown() {
 
   function tick() {
     const now = Date.now();
-    let msgHtml = 'Pide hasta el <strong>22 de diciembre</strong> y recíbela lista para el 24';
+    let msgHtml = 'Pide hasta el <strong>24 de diciembre (2:00 p. m.)</strong> y recíbela para Nochebuena';
     let chipText = 'Entrega en 24h';
     if (now < standardCutoff) {
       const diff = standardCutoff - now;
@@ -170,9 +170,6 @@ function startCountdown() {
       const h = Math.floor((diff % 86400000) / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       chipText = d > 0 ? `Cierre: ${d}d ${h}h ${m}m` : `Cierre: ${h}h ${m}m`;
-    } else if (now <= xmasEve) {
-      msgHtml = '¡Últimos cupos de Navidad! Pide con <strong>Entrega Express (4h)</strong>';
-      chipText = 'Express activo hoy';
     } else {
       msgHtml = 'Edición <strong>Fin de Año 2026 / Bienvenido 2027</strong> · Aniversarios y cumpleaños';
       chipText = 'Entrega en 24h';

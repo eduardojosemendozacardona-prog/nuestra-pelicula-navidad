@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gabarito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261221r5" />
+  <link rel="stylesheet" href="styles.css?v=20261221r6" />
 </head>
 <body>
   <div class="saal">
@@ -124,15 +124,15 @@
 
     <!-- SHEET 3: EXAMPLE FILM (real 1:30 min MP4 + big crimson play button) -->
     <section class="blatt blatt-kino" id="pelicula">
-      <div class="kino-frame has-video" id="cinema-player" role="region" aria-label="Película real de ejemplo de Camila y Eduardo">
+      <div class="kino-frame has-video" id="cinema-player" role="region" aria-label="Película real de ejemplo de Valeria y Andrés">
         <video
           id="demo-video"
           class="kino-video"
           playsinline
           preload="metadata"
-          poster="assets/demo-poster.jpg?v=20261221r5"
+          poster="assets/demo-poster.jpg?v=20261221r6"
         >
-          <source src="assets/demo-pelicula.mp4?v=20261221r5" type="video/mp4" />
+          <source src="assets/demo-pelicula.mp4?v=20261221r6" type="video/mp4" />
           Tu navegador no soporta video HTML5.
         </video>
         <button type="button" class="kino-play-big" id="cinema-big-play" aria-label="Reproducir película de ejemplo con audio">
@@ -142,12 +142,12 @@
 
       <div class="kino-bottom">
         <div>
-          <h2>Camila y Eduardo <span class="rot">ya tienen la suya.</span></h2>
+          <h2>Valeria y Andrés <span class="rot">ya tienen la suya.</span></h2>
           <p class="kino-caption" style="margin:6px 0 12px; color:#574c47; font-size:15px;">Ejemplo real de <strong>1:30 min</strong> (Plan Corto Esencial) con audio y música original.</p>
           <div class="cinema-scene-dots" role="tablist" aria-label="Momentos de la película">
             <button type="button" class="scene-dot is-active" data-seek="0" role="tab" aria-selected="true">1. Inicio</button>
             <button type="button" class="scene-dot" data-seek="16" role="tab" aria-selected="false">2. Cómo se conocieron</button>
-            <button type="button" class="scene-dot" data-seek="52" role="tab" aria-selected="false">3. El beso en Melgar</button>
+            <button type="button" class="scene-dot" data-seek="52" role="tab" aria-selected="false">3. El beso</button>
             <button type="button" class="scene-dot" data-seek="75" role="tab" aria-selected="false">4. Nochebuena</button>
           </div>
         </div>
@@ -346,7 +346,7 @@
     </footer>
   </div>
 
-  <script src="app.js?v=20261221r5"></script>
+  <script src="app.js?v=20261221r6"></script>
   <script>
     (function () {
       const video = document.getElementById('demo-video');
