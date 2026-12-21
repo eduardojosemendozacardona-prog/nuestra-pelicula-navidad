@@ -1,39 +1,29 @@
 /* ==========================================================================
-   Nuestra Película — Core Config, Pricing, Countdown, Player & Quiz Engine
-   EDITA SOLO `CONFIG` ABAJO para poner tu número real de WhatsApp y link Bold/Wompi.
+   Nuestra Película — 18-Step Branched Tap-to-Advance Quiz + Sheets/Drive Sync
+   CONFIG: ya tiene tu WhatsApp real (+57 314 864 1874).
+   Cuando implementes produccion/apps-script-pedidos.gs, pega la URL /exec abajo.
    ========================================================================== */
 
 const CONFIG = {
   brandName: 'Nuestra Película',
-  whatsappNumber: '573148641874', // WhatsApp real de Colombia (+57 314 864 1874)
-  sheetWebhookUrl: '', // <-- OPCIONAL: pega aquí la URL /exec de Apps Script para guardar privado en Google Sheets
-  paymentLink: '', // <-- OPCIONAL: pega aquí tu link de Bold / Wompi si lo activas
+  whatsappNumber: '573148641874', // +57 314 864 1874
+  sheetWebhookUrl: '', // <-- PEGA AQUÍ LA URL /exec DE APPS SCRIPT PARA LLENAR SHEET Y DRIVE EN PRIVADO
+  paymentLink: '', // <-- OPCIONAL: tu link de pago Bold / Wompi
   standardCutoffIso: '2026-12-22T23:59:59-05:00',
   christmasEveIso: '2026-12-24T16:00:00-05:00',
-  dailySlotsLeft: 6,
   prices: {
     COP: {
       code: 'COP',
       base: { '130': 89000, '200': 119000, '300': 139000 },
       extraPerson: 15000,
-      upsells: {
-        carta: 29000,
-        cancion: 49000,
-        pdf: 39000,
-        express: 45000,
-      },
+      upsells: { carta: 29000, cancion: 49000, pdf: 39000, express: 45000 },
       format: (n) => `$${Math.round(n).toLocaleString('es-CO')} COP`,
     },
     USD: {
       code: 'USD',
       base: { '130': 39, '200': 54, '300': 59 },
       extraPerson: 6,
-      upsells: {
-        carta: 12,
-        cancion: 22,
-        pdf: 16,
-        express: 18,
-      },
+      upsells: { carta: 12, cancion: 22, pdf: 16, express: 18 },
       format: (n) => {
         const rounded = Math.round(n * 100) / 100;
         const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
@@ -54,29 +44,19 @@ const CONFIG = {
   },
 };
 
-/* ---------- Safe Storage & Clipboard Helpers ---------- */
+/* ---------- Safe Storage, Clipboard & Image Compression ---------- */
 let memoryCurrency = 'COP';
 
 function safeStorageGet(store, key) {
-  try {
-    return store.getItem(key);
-  } catch (_) {
-    return null;
-  }
+  try { return store.getItem(key); } catch (_) { return null; }
 }
-
 function safeStorageSet(store, key, val) {
-  try {
-    store.setItem(key, val);
-  } catch (_) {}
+  try { store.setItem(key, val); } catch (_) {}
 }
 
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (_) {}
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
   }
   try {
     const ta = document.createElement('textarea');
@@ -94,6 +74,37 @@ async function copyText(text) {
   }
 }
 
+function compressImageFile(file, maxSide = 1200, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read_error'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('img_error'));
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (Math.max(w, h) > maxSide) {
+          const ratio = maxSide / Math.max(w, h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve({
+          name: file.name || 'foto.jpg',
+          dataUrl: canvas.toDataURL('image/jpeg', quality),
+        });
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function isRealWhatsAppConfigured() {
   const digits = String(CONFIG.whatsappNumber || '').replace(/\D/g, '');
   return digits.length >= 10 && digits !== '573000000000';
@@ -102,8 +113,7 @@ function isRealWhatsAppConfigured() {
 /* ---------- Currency State ---------- */
 function getCurrency() {
   const saved = safeStorageGet(window.localStorage, 'np_currency');
-  if (saved === 'USD' || saved === 'COP') return saved;
-  return memoryCurrency;
+  return saved === 'USD' || saved === 'COP' ? saved : memoryCurrency;
 }
 
 function setCurrency(curr) {
@@ -123,32 +133,25 @@ function applyCurrencyUI() {
   document.querySelectorAll('[data-currency-btn]').forEach((btn) => {
     btn.setAttribute('aria-pressed', btn.dataset.currencyBtn === curr ? 'true' : 'false');
   });
-
   document.querySelectorAll('[data-price-tier]').forEach((el) => {
-    const key = el.dataset.priceTier;
-    el.textContent = p.format(p.base[key]);
+    el.textContent = p.format(p.base[el.dataset.priceTier]);
   });
-
   document.querySelectorAll('[data-price-upsell]').forEach((el) => {
-    const key = el.dataset.priceUpsell;
-    el.textContent = `+${p.format(p.upsells[key])}`;
+    el.textContent = `+${p.format(p.upsells[el.dataset.priceUpsell])}`;
   });
-
   document.querySelectorAll('[data-price-extra-person]').forEach((el) => {
     el.textContent = `+${p.format(p.extraPerson)}`;
   });
-
   document.querySelectorAll('[data-price-delta-300]').forEach((el) => {
     const delta = p.base['300'] - p.base['200'];
     el.textContent = `¡Solo ${p.format(delta)} más por 1 min extra! →`;
   });
-
   if (typeof window.refreshQuizCurrency === 'function') {
     window.refreshQuizCurrency();
   }
 }
 
-/* ---------- 3-Phase Holiday Urgency Bar ---------- */
+/* ---------- 3-Phase Dynamic Urgency Bar ---------- */
 function startCountdown() {
   const msgEls = document.querySelectorAll('[data-urgency-message]');
   const chipEls = document.querySelectorAll('[data-countdown]');
@@ -161,7 +164,6 @@ function startCountdown() {
     const now = Date.now();
     let msgHtml = 'Pide hasta el <strong>22 de diciembre</strong> y recíbela lista para el 24';
     let chipText = 'Entrega en 24h';
-
     if (now < standardCutoff) {
       const diff = standardCutoff - now;
       const d = Math.floor(diff / 86400000);
@@ -175,11 +177,9 @@ function startCountdown() {
       msgHtml = 'Edición <strong>Fin de Año 2026 / Bienvenido 2027</strong> · Aniversarios y cumpleaños';
       chipText = 'Entrega en 24h';
     }
-
     msgEls.forEach((el) => { el.innerHTML = msgHtml; });
     chipEls.forEach((el) => { el.textContent = chipText; });
   }
-
   tick();
   setInterval(tick, 30000);
 }
@@ -262,10 +262,7 @@ function initCinemaPlayer() {
     } catch (_) {}
   }
 
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => renderSlide(i));
-  });
-
+  dots.forEach((dot, i) => dot.addEventListener('click', () => renderSlide(i)));
   if (playBtn) {
     playBtn.addEventListener('click', () => {
       playing = !playing;
@@ -273,7 +270,6 @@ function initCinemaPlayer() {
       slides[idx].classList.toggle('is-playing', playing);
     });
   }
-
   if (audioBtn) {
     audioBtn.addEventListener('click', () => {
       musicOn = !musicOn;
@@ -298,31 +294,279 @@ function initCinemaPlayer() {
   }, 250);
 }
 
-/* ---------- 1-Tap Auto-Advance Quiz Engine (crear.html) ---------- */
+/* ==========================================================================
+   18-STEP BRANCHED TAP-TO-ADVANCE QUIZ ENGINE (crear.html)
+   Branches: 'couple' | 'kids' | 'parents' | 'friend'
+   ========================================================================== */
+function getBranchForRecipient(recipient) {
+  const r = String(recipient || '').toLowerCase();
+  if (/hijo|hija|niñ|bebe|bebé|sobrin/.test(r)) return 'kids';
+  if (/mamá|mama|papá|papa|abuel|familia/.test(r)) return 'parents';
+  if (/amig/.test(r)) return 'friend';
+  return 'couple';
+}
+
+const BRANCH_COPY = {
+  couple: {
+    stage: {
+      title: '¿Cuánto tiempo llevan juntos?',
+      sub: 'Nos ayuda a darle el ritmo perfecto a su historia.',
+      options: [
+        ['Menos de 1 año', 'Primeros recuerdos y chispa'],
+        ['1 a 5 años', 'Viajes, risas y aprendizaje'],
+        ['5 a 15 años', 'Hogar, retos y metas cumplidas'],
+        ['15 a 30 años', 'Una vida compartida'],
+        ['Más de 30 años', 'Un amor de película'],
+      ],
+    },
+    s1: {
+      title: '¿Dónde se conocieron?',
+      sub: 'El punto de partida de la primera escena.',
+      options: [
+        ['En línea o por una app', 'Un mensaje que lo cambió todo'],
+        ['Por amigos en común', 'Casualidad con cómplices'],
+        ['En el trabajo o la U', 'Miradas entre tareas y café'],
+        ['En una fiesta o salida', 'Una noche que se alargó'],
+        ['De toda la vida / destino', 'Caminos que se cruzaron solos'],
+      ],
+    },
+    s2: {
+      title: '¿Cómo empezó su historia?',
+      sub: 'Elegimos la vibra exacta del inicio.',
+      options: [
+        ['Amor a primera vista', 'Supimos desde el primer día'],
+        ['Primero fuimos amigos', 'Y poco a poco nació todo'],
+        ['Nos costó al principio', 'Pero valió cada intento'],
+        ['Relación a distancia', 'Mensajes, trenes o vuelos'],
+        ['Se volvió serio sin pensarlo', 'El corazón decidió rápido'],
+      ],
+    },
+    s3: {
+      title: '¿De qué todavía se ríen hoy?',
+      sub: 'Ese momento chistoso que solo ustedes entienden.',
+      options: [
+        ['Alguien estaba muy nervioso en la 1ra cita', 'Tímidez que hoy da risa'],
+        ['Algo se regó o salió mal', 'Un pequeño desastre adorable'],
+        ['Nos perdimos o nos cogió la tarde', 'Aventura improvisada'],
+        ['Un chiste interno que nadie más entiende', 'Nuestro idioma secreto'],
+        ['Nuestras caras de sueño o baile en casa', 'La vida real sin filtros'],
+      ],
+    },
+    s4: {
+      title: '¿Qué es lo que más los identifica hoy?',
+      sub: 'Esta será la escena más cálida de su película.',
+      options: [
+        ['Cocinar juntos o tomar tinto', 'Rituales simples en casa'],
+        ['Ver pelis y series abrazados', 'El mejor plan de viernes'],
+        ['Viajar y descubrir lugares', 'Maletas llenas de recuerdos'],
+        ['Reírnos de cualquier bobada', 'Complicidad total'],
+        ['Apoyarnos en las difíciles', 'Equipo pase lo que pase'],
+      ],
+    },
+    titles: (names) => [`${names}: Nuestra Navidad`, 'Cómo Empezó Todo', 'Nuestro Mejor Regalo'],
+    dedications: ['Te elijo hoy y siempre.', 'Gracias por ser mi hogar esta Navidad.', 'Por muchos diciembres más juntos.'],
+  },
+  kids: {
+    stage: {
+      title: '¿Qué edad tiene tu pequeño/a?',
+      sub: 'Adaptamos el estilo de cuento y el tono de la narración.',
+      options: [
+        ['0 a 2 años', 'Ternura y primeros pasos'],
+        ['3 a 5 años', 'Pura fantasía y asombro'],
+        ['6 a 9 años', 'Aventura de héroes'],
+        ['10 a 13 años', 'Sueños grandes y valentía'],
+      ],
+    },
+    s1: {
+      title: '¿Cómo es su personalidad?',
+      sub: 'Así retratamos su esencia en cada escena.',
+      options: [
+        ['Alegre y travieso/a', 'Nunca para de reír ni correr'],
+        ['Curioso/a e imaginativo/a', 'Inventa mundos en casa'],
+        ['Cariñoso/a y dulce', 'Abrazos que lo curan todo'],
+        ['Valiente y decidido/a', 'No le tiene miedo a nada'],
+        ['Súper creativo/a', 'Dibuja, baila o canta siempre'],
+      ],
+    },
+    s2: {
+      title: '¿Qué no puede faltar en su día a día?',
+      sub: 'Lo convertimos en un detalle mágico dentro del cuento.',
+      options: [
+        ['Su juguete o peluche favorito', 'Su compañero fiel'],
+        ['Jugar fútbol, correr o bici', 'Energía sin fin'],
+        ['Pintar, cantar o escuchar cuentos', 'Corazón de artista'],
+        ['Jugar con su mascota', 'Aventuras de dos'],
+        ['Cuentos antes de dormir', 'El momento más especial'],
+      ],
+    },
+    s3: {
+      title: '¿Cuál es su travesura o momento más gracioso?',
+      sub: 'Esa escena que los hará reír toda la noche.',
+      options: [
+        ['Ponerse los zapatos grandes de papá/mamá', 'Ya se siente gigante'],
+        ['Esconder dulces o comida', 'Mini detective experto'],
+        ['Quedarse dormido en cualquier lado', 'Cansado de tanto jugar'],
+        ['Hacer caras chistosas y bailecitos', 'El alma de la casa'],
+        ['Hacer preguntas imposibles', 'Pequeño sabio curioso'],
+      ],
+    },
+    s4: {
+      title: '¿Qué deseo quieres dejarle en su película?',
+      sub: 'El cierre emocional que guardará por años.',
+      options: [
+        ['Que nunca deje de soñar', 'Puede lograrlo todo'],
+        ['Que sepa lo mucho que lo amamos', 'Siempre tendrá su hogar'],
+        ['Que conserve su alegría única', 'Ilumina nuestra familia'],
+        ['Que sea valiente y bondadoso/a', 'Un corazón gigante'],
+      ],
+    },
+    titles: (names) => [`El Cuento Mágico de ${names}`, 'Héroes de la Navidad', `La Gran Aventura de ${names}`],
+    dedications: ['Nunca dejes de creer en la magia.', 'Eres el regalo más grande de nuestras vidas.', 'Te amamos hasta el cielo y de regreso.'],
+  },
+  parents: {
+    stage: {
+      title: '¿Qué etapa de su vida quieres destacar?',
+      sub: 'Así le damos el tono exacto de emoción y gratitud.',
+      options: [
+        ['Su juventud y raíces', 'Cómo empezó todo'],
+        ['Cómo nos sacó adelante', 'Esfuerzo, entrega y cariño'],
+        ['Toda una vida en familia', 'Mesa llena y anécdotas'],
+        ['Lo que vivimos este 2026', 'Gratitud por este año juntos'],
+      ],
+    },
+    s1: {
+      title: '¿Qué es lo que más admiras de ella o ellos?',
+      sub: 'Esta será la esencia de la primera parte.',
+      options: [
+        ['Su fuerza para no rendirse jamás', 'Ejemplo de vida'],
+        ['Su forma de cuidar a todos', 'El corazón de la casa'],
+        ['Su alegría y sentido del humor', 'Risa que llena la sala'],
+        ['Su sabiduría y consejos', 'Guía en cada paso'],
+        ['Su amor incondicional', 'Siempre está ahí'],
+      ],
+    },
+    s2: {
+      title: '¿A qué huele o sabe su casa?',
+      sub: 'Un detalle sensorial que da escalofrío en pantalla.',
+      options: [
+        ['Café recién hecho y charla larga', 'Mañanas inolvidables'],
+        ['Comida casera hecha con amor', 'La receta que nadie iguala'],
+        ['Buñuelos, natilla y villancicos', 'Diciembre en familia'],
+        ['Abrazos largos en la entrada', 'Sentirse en casa al instante'],
+      ],
+    },
+    s3: {
+      title: '¿Qué frase o costumbre los describe 100%?',
+      sub: 'La pondremos viva en la narración.',
+      options: [
+        ['“¿Ya comiste?” / cuidar que nada falte', 'Amor en cada detalle'],
+        ['Llamar solo para saber cómo estamos', 'Siempre pendientes'],
+        ['Contar historias de antes en la mesa', 'Memoria viva de la familia'],
+        ['Reírse fuerte en cada reunión', 'Alegría contagiosa'],
+        ['Estar firmes incluso a la distancia', 'Amor sin fronteras'],
+      ],
+    },
+    s4: {
+      title: '¿Cómo verán la película este 24?',
+      sub: 'Para ajustar el final del cuento.',
+      options: [
+        ['Todos juntos en la sala', 'El TV encendido en familia'],
+        ['En videollamada porque estoy lejos', 'Abrazos desde otra ciudad o país'],
+        ['En pareja / sorpresa íntima', 'Un momento tranquilo y emotivo'],
+      ],
+    },
+    titles: (names) => [`Gracias, ${names}`, 'El Corazón de Nuestra Casa', 'Nuestra Historia en Navidad'],
+    dedications: ['Gracias por darnos tanto amor cada día.', 'Todo lo bueno que somos viene de ti.', 'Aunque estemos lejos, siempre somos casa.'],
+  },
+  friend: {
+    stage: {
+      title: '¿Hace cuánto son amigos?',
+      sub: 'Para medir el nivel de nostalgia y risas.',
+      options: [
+        ['1 a 3 años', 'Química inmediata'],
+        ['4 a 10 años', 'Múltiples etapas juntos'],
+        ['Más de 10 años', 'Familia que uno escoge'],
+        ['Desde el colegio / infancia', 'Historia eterna'],
+      ],
+    },
+    s1: {
+      title: '¿Dónde nació esa amistad?',
+      sub: 'La escena de apertura del cuento.',
+      options: [
+        ['Colegio o universidad', 'Aulas, tareas y risas'],
+        ['El trabajo', 'Supervivientes de la oficina'],
+        ['Por amigos o una fiesta', 'Conexión al instante'],
+        ['Vecinos o familia', 'Toda una vida cerca'],
+      ],
+    },
+    s2: {
+      title: '¿Cuál es su plan clásico?',
+      sub: 'Lo que siempre hacen cuando se ven.',
+      options: [
+        ['Ponerse al día con café o polas', 'Terapia gratis de horas'],
+        ['Viajes o paseos improvisados', 'Aventuras sin mapa'],
+        ['Reírnos hasta que duela la panza', 'Cero filtros'],
+        ['Aconsejarnos en los momentos duros', 'Lealtad real'],
+      ],
+    },
+    s3: {
+      title: '¿Qué los hace una dupla imparable?',
+      sub: 'El alma de la película.',
+      options: [
+        ['Nos leemos la mente con una mirada', 'Complicidad máxima'],
+        ['Sobrevivimos mil locuras juntos', 'Anécdotas infinitas'],
+        ['Celebramos los logros del otro como propios', 'Cero envidia'],
+        ['Nunca fallamos cuando hay un problema', 'Incondicionales'],
+      ],
+    },
+    s4: {
+      title: '¿Qué quieres que recuerde este 24?',
+      sub: 'Para cerrar con fuerza.',
+      options: [
+        ['Que es la familia que yo escogí', 'Emoción pura'],
+        ['Que vienen mil aventuras más', 'Brindis por el 2027'],
+        ['Gracias por estar siempre', 'Gratitud sincera'],
+      ],
+    },
+    titles: (names) => [`${names}: Amigos de Película`, 'Complicidad Total', 'Gracias por Estar Siempre'],
+    dedications: ['Gracias por ser la familia que escogí.', '¡Por mil aventuras más en 2027!', 'Siempre contigo, pase lo que pase.'],
+  },
+};
+
 function initQuiz() {
   const root = document.getElementById('quiz-root');
   if (!root) return;
 
-  const STORAGE_KEY = 'np_quiz_state_v1';
+  const STORAGE_KEY = 'np_quiz_state_v2';
   const params = new URLSearchParams(window.location.search);
   const urlTier = ['130', '200', '300'].includes(params.get('plan')) ? params.get('plan') : null;
   const urlFor = params.get('para') || null;
 
-  let localPhotoDataUrl = '';
+  // Keep photos in memory (avoid overflowing sessionStorage 5MB limit)
+  let uploadedPhotos = [];
 
   const defaultState = {
     step: 0,
+    orderCode: '',
     recipient: '',
+    branch: 'couple',
     occasion: '',
-    durationLabel: '',
-    whereMet: '',
-    memory: '',
-    protagonists: '',
-    tier: '300',
+    stage: '',
+    scene1: '',
+    scene2: '',
+    scene3: '',
+    scene4: '',
+    mood: '',
+    setting: '',
+    protagonistCount: '',
     extraPeople: 0,
-    upsells: { carta: false, cancion: false, pdf: false, express: false },
+    pet: 'No por ahora',
+    protagonists: '',
+    extraNote: '',
     posterTitle: '',
     dedication: '',
+    tier: '300',
+    upsells: { carta: false, cancion: false, pdf: false, express: false },
     buyerName: '',
   };
 
@@ -342,159 +586,56 @@ function initQuiz() {
   if (urlTier) state.tier = urlTier;
   if (urlFor) {
     state.recipient = urlFor;
+    state.branch = getBranchForRecipient(urlFor);
     if (state.step === 0) state.step = 1;
   }
 
-  const totalSteps = 8;
+  const TOTAL_STEPS = 18;
 
   function saveState() {
     safeStorageSet(window.sessionStorage, STORAGE_KEY, JSON.stringify(state));
   }
 
+  function getOrderCode() {
+    if (!state.orderCode) {
+      state.orderCode = `NP-${Math.floor(1000 + Math.random() * 9000)}`;
+      saveState();
+    }
+    return state.orderCode;
+  }
+
   function goToStep(nextStep, pushHistory = true) {
-    const clamped = Math.max(0, Math.min(totalSteps - 1, nextStep));
+    const clamped = Math.max(0, Math.min(TOTAL_STEPS - 1, nextStep));
     state.step = clamped;
     saveState();
     if (pushHistory) {
-      try {
-        window.history.pushState({ step: clamped }, '', `#paso-${clamped + 1}`);
-      } catch (_) {}
+      try { window.history.pushState({ step: clamped }, '', `#paso-${clamped + 1}`); } catch (_) {}
     }
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  try {
-    window.history.replaceState({ step: state.step }, '', `#paso-${state.step + 1}`);
-  } catch (_) {}
-
+  try { window.history.replaceState({ step: state.step }, '', `#paso-${state.step + 1}`); } catch (_) {}
   window.addEventListener('popstate', (e) => {
     if (e.state && typeof e.state.step === 'number') {
-      state.step = Math.max(0, Math.min(totalSteps - 1, e.state.step));
+      state.step = Math.max(0, Math.min(TOTAL_STEPS - 1, e.state.step));
       saveState();
       render();
     }
   });
 
-  function isFamilyRecipient() {
-    return /mamá|papá|abuelo/i.test(state.recipient || '');
-  }
-
-  function isKidsRecipient() {
-    return /hijo/i.test(state.recipient || '');
-  }
-
-  const recipientOptions = [
-    { val: 'Mi pareja', sub: 'Novio/a, esposo/a o prometido/a' },
-    { val: 'Mi mamá', sub: 'La reina de la casa' },
-    { val: 'Mis papás', sub: 'Su historia de vida juntos' },
-    { val: 'Mis hijos / familia', sub: 'Un recuerdo mágico en casa' },
-    { val: 'Mis abuelos', sub: 'Para emocionar a toda la mesa' },
-    { val: 'Mejor amigo/a', sub: 'Aventuras y chistes internos' },
-  ];
-
-  const occasionOptions = [
-    { val: 'Navidad (24 de dic)', sub: 'Para ver en el TV en Nochebuena' },
-    { val: 'Fin de Año 2026 / Bienvenido 2027', sub: 'Resumen emotivo de todo el año' },
-    { val: 'Aniversario', sub: 'Celebrar su historia juntos' },
-    { val: 'Cumpleaños', sub: 'El regalo que nadie más dará' },
-    { val: 'Declaración de amor', sub: 'Pedir perdón o dar el sí' },
-    { val: 'Solo porque sí', sub: 'Recordarle cuánto importa' },
-  ];
-
-  function getStageConfig() {
-    if (isFamilyRecipient()) {
-      return {
-        title: '¿Qué etapa de su vida quieres destacar?',
-        sub: 'Así le damos el tono exacto de emoción y orgullo al guion.',
-        options: [
-          { val: 'Su juventud y raíces', sub: 'Cómo empezó todo y lo que construyó' },
-          { val: 'Cómo nos sacó adelante', sub: 'Esfuerzo, cariño y sacrificio' },
-          { val: 'Toda una vida en familia', sub: 'Anécdotas, risas y mesa llena' },
-          { val: 'Lo que vivimos este 2026', sub: 'Gratitud por este año juntos' },
-        ],
-      };
-    }
-    if (isKidsRecipient()) {
-      return {
-        title: '¿Qué momento mágico quieres recordar?',
-        sub: 'Los niños se emocionan al verse como los héroes del cuento.',
-        options: [
-          { val: 'Sus travesuras y risas de este año', sub: 'Lo rápido que están creciendo' },
-          { val: 'Un viaje o aventura en familia', sub: 'Recuerdo que nunca van a olvidar' },
-          { val: 'La magia de la Navidad en casa', sub: 'Luces, familia y deseos' },
-          { val: 'Cuánto los amamos y creemos en ellos', sub: 'Un mensaje para guardar siempre' },
-        ],
-      };
-    }
-    return {
-      title: '¿Cuánto tiempo llevan de historia?',
-      sub: 'Nos ayuda a definir el ritmo narrativo del cuento.',
-      options: [
-        { val: 'Menos de 1 año', sub: 'Primeros recuerdos y chispa' },
-        { val: '1 a 5 años', sub: 'Viajes, risas y aprendizaje' },
-        { val: '5 a 15 años', sub: 'Hogar, retos y metas cumplidas' },
-        { val: 'Más de 15 años / Toda la vida', sub: 'Un legado inolvidable' },
-      ],
-    };
-  }
-
-  function getSparkConfig() {
-    if (isFamilyRecipient()) {
-      return {
-        title: '¿Qué es lo que más admiran de ella/ellos?',
-        sub: 'Una frase sincera suya se convierte en una escena inolvidable.',
-        qLabel: 'Un gesto, frase típica o momento que siempre recuerden',
-        placeholder: 'Ej: Siempre nos espera con comida caliente, nos enseñó a nunca rendirnos...',
-      };
-    }
-    if (isKidsRecipient()) {
-      return {
-        title: 'Cuéntanos qué hace único a tu pequeño/a',
-        sub: 'Metemos sus gustos reales dentro de la historia.',
-        qLabel: 'Sus cosas favoritas, juguete o mascota',
-        placeholder: 'Ej: Ama el fútbol, no suelta a su perro Bruno y siempre se ríe antes de dormir...',
-      };
-    }
-    return {
-      title: 'Cuéntanos la chispa de su historia',
-      sub: 'No hace falta redactar bonito: una frase tuya se convierte en una escena mágica.',
-      qLabel: '¿Cómo empezó todo o qué los hace únicos?',
-      placeholder: 'Ej: Nos conocimos en una fila de café, él derramó el tinto y no paramos de reír...',
-    };
-  }
-
-  function getTitleSuggestions() {
-    const names = state.protagonists || (isFamilyRecipient() ? 'Nuestra Familia' : 'Nosotros');
-    if (isFamilyRecipient()) return [`Gracias, ${names}`, 'El Corazón de Nuestra Casa', 'Nuestra Historia en Navidad'];
-    if (isKidsRecipient()) return [`El Cuento Mágico de ${names}`, 'Aventura de Nochebuena', `Héroes de la Navidad`];
-    return [`${names}: Nuestra Navidad`, 'Como Empezó Todo', 'Nuestro Mejor Regalo'];
-  }
-
-  function choosePreviewImage() {
-    if (localPhotoDataUrl) return localPhotoDataUrl;
-    if (state.recipient.includes('mamá')) return 'assets/scene-family.jpg';
-    if (state.recipient.includes('papá') || state.recipient.includes('abuelo')) return 'assets/older-couple-lights.jpg';
-    if (state.recipient.includes('hijo')) return 'assets/kids-magic.jpg';
-    return 'assets/scene-couple.jpg';
-  }
-
   function calcTotal(curr = getCurrency()) {
     const p = CONFIG.prices[curr];
-    let total = p.base[state.tier] + state.extraPeople * p.extraPerson;
-    Object.keys(state.upsells).forEach((k) => {
-      if (state.upsells[k]) total += p.upsells[k];
-    });
+    let total = p.base[state.tier] + (state.extraPeople || 0) * p.extraPerson;
+    Object.keys(state.upsells).forEach((k) => { if (state.upsells[k]) total += p.upsells[k]; });
     return total;
   }
 
-  function getOrderCode() {
-    if (!state.orderCode) {
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      state.orderCode = `NP-${rand}`;
-      saveState();
-    }
-    return state.orderCode;
+  function choosePreviewImage() {
+    if (uploadedPhotos.length && uploadedPhotos[0].dataUrl) return uploadedPhotos[0].dataUrl;
+    if (state.branch === 'kids') return 'assets/kids-magic.jpg';
+    if (state.branch === 'parents') return state.recipient.includes('mamá') ? 'assets/scene-family.jpg' : 'assets/older-couple-lights.jpg';
+    return 'assets/scene-couple.jpg';
   }
 
   function buildOrderPayload() {
@@ -508,11 +649,18 @@ function initQuiz() {
       orderCode: getOrderCode(),
       buyerName: state.buyerName || '',
       recipient: state.recipient || 'No especificado',
+      branch: state.branch,
       occasion: state.occasion || 'Navidad',
-      durationLabel: state.durationLabel || 'No especificado',
+      stage: state.stage || '',
+      scene1: state.scene1 || '',
+      scene2: state.scene2 || '',
+      scene3: state.scene3 || '',
+      scene4: state.scene4 || '',
+      mood: state.mood || '',
+      setting: state.setting || '',
       protagonists: state.protagonists || '2 personas',
-      whereMet: state.whereMet || '',
-      memory: state.memory || '',
+      pet: state.pet || 'No',
+      extraNote: state.extraNote || '',
       posterTitle: state.posterTitle || 'Nuestra Historia',
       dedication: state.dedication || '',
       planLabel: CONFIG.tierLabels[state.tier],
@@ -521,10 +669,11 @@ function initQuiz() {
       currency: curr,
       totalFormatted: formatMoney(total, curr),
       halfFormatted: formatMoney(total / 2, curr),
+      photos: uploadedPhotos.slice(0, 2).map((ph) => ({ name: ph.name, dataUrl: ph.dataUrl })),
     };
   }
 
-  async function sendOrderToSheet() {
+  async function sendOrderToSheetAndDrive() {
     const url = String(CONFIG.sheetWebhookUrl || '').trim();
     if (!url) return false;
     try {
@@ -543,47 +692,50 @@ function initQuiz() {
   function buildShortWhatsAppText() {
     const code = getOrderCode();
     const curr = getCurrency();
-    const greeting = state.buyerName ? `¡Hola! Soy ${state.buyerName}.` : '¡Hola!';
-    return `${greeting} Acabo de enviar mi pedido *#${code}* (${CONFIG.tierLabels[state.tier]} · ${formatMoney(calcTotal(curr), curr)}) en ${CONFIG.brandName}.\n\nAquí te mando 1 o 2 fotos para mi previa gratis de personajes antes de reservar con el 50%.`;
+    const hello = state.buyerName ? `¡Hola! Soy ${state.buyerName}.` : '¡Hola!';
+    const photoNote = uploadedPhotos.length
+      ? `Ya subí ${uploadedPhotos.length} foto(s) en el formulario.`
+      : `Aquí te mando 1 o 2 fotos para mi previa gratis.`;
+    return `${hello} Acabo de enviar mi pedido *#${code}* (${CONFIG.tierLabels[state.tier]} · ${formatMoney(calcTotal(curr), curr)}) en ${CONFIG.brandName}. ${photoNote}`;
   }
 
-  function buildOrderText() {
+  function buildFullOrderText() {
     const code = getOrderCode();
     const curr = getCurrency();
-    const selectedUpsells = Object.keys(state.upsells)
+    const extras = Object.keys(state.upsells)
       .filter((k) => state.upsells[k])
       .map((k) => `• ${CONFIG.upsellLabels[k]} (+${formatMoney(CONFIG.prices[curr].upsells[k], curr)})`)
       .join('\n');
-
-    const lines = [
+    return [
       `¡Hola! Quiero mi película personalizada en ${CONFIG.brandName} (*#${code}*):`,
       ``,
-      `*Para:* ${state.recipient || 'No especificado'}`,
+      `*Para:* ${state.recipient || 'No especificado'} (${state.branch})`,
       `*Ocasión:* ${state.occasion || 'Navidad'}`,
-      `*Etapa / tiempo:* ${state.durationLabel || 'No especificado'}`,
-      `*Protagonistas:* ${state.protagonists || '2 personas'} (+${state.extraPeople} persona extra)`,
-      `*Título de portada:* ${state.posterTitle || 'Nuestra Historia'}`,
-      `*Cómo empezó / detalle:* ${state.whereMet || 'Te lo mando por aquí'}`,
-      `*Recuerdo clave:* ${state.memory || 'Te lo mando por aquí'}`,
-      `*Dedicatoria final:* ${state.dedication || 'Por definir'}`,
+      `*Etapa / tiempo:* ${state.stage || '-'}`,
+      `*Escena 1:* ${state.scene1 || '-'}`,
+      `*Escena 2:* ${state.scene2 || '-'}`,
+      `*Escena 3:* ${state.scene3 || '-'}`,
+      `*Escena 4:* ${state.scene4 || '-'}`,
+      `*Emoción / Ambiente:* ${state.mood || '-'} · ${state.setting || '-'}`,
+      `*Protagonistas:* ${state.protagonists || 'Por confirmar'} (+${state.extraPeople} extra) · *Mascota:* ${state.pet}`,
+      state.extraNote ? `*Detalle extra:* ${state.extraNote}` : '',
+      `*Título portada:* ${state.posterTitle || 'Nuestra Historia'}`,
+      `*Dedicatoria:* ${state.dedication || 'Por definir'}`,
       ``,
       `*Plan:* ${CONFIG.tierLabels[state.tier]} (${formatMoney(CONFIG.prices[curr].base[state.tier], curr)})`,
-      selectedUpsells ? `*Extras:*\n${selectedUpsells}` : `*Extras:* Ninguno`,
-      `*Total estimado:* ${formatMoney(calcTotal(curr), curr)}`,
+      extras ? `*Extras:*\n${extras}` : `*Extras:* Ninguno`,
+      `*Total:* ${formatMoney(calcTotal(curr), curr)} (50%: ${formatMoney(calcTotal(curr) / 2, curr)})`,
       ``,
       state.buyerName
-        ? `Mi nombre es ${state.buyerName}. Quiero recibir primero la previa gratis de nuestros personajes por aquí antes de reservar con el 50%.`
-        : `Quiero recibir primero la previa gratis de nuestros personajes por aquí antes de reservar con el 50%.`,
-    ];
-    return lines.join('\n');
+        ? `Mi nombre es ${state.buyerName}. Quiero recibir la previa gratis de nuestros personajes antes de reservar con el 50%.`
+        : `Quiero recibir la previa gratis de nuestros personajes antes de reservar con el 50%.`,
+    ].filter(Boolean).join('\n');
   }
 
   function buildWhatsAppUrl(useShort = false) {
-    const text = useShort ? buildShortWhatsAppText() : buildOrderText();
-    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(useShort ? buildShortWhatsAppText() : buildFullOrderText())}`;
   }
 
-  /* Update currency values in-place on Steps 6–7 without destroying input focus */
   window.refreshQuizCurrency = () => {
     const curr = getCurrency();
     const p = CONFIG.prices[curr];
@@ -593,222 +745,298 @@ function initQuiz() {
     root.querySelectorAll('[data-q-upsell-price]').forEach((el) => {
       el.textContent = `+${formatMoney(p.upsells[el.dataset.qUpsellPrice], curr)}`;
     });
-    const extraLabel = document.getElementById('f-extra-label');
-    if (extraLabel) extraLabel.textContent = `Personas adicionales (más de 2): +${formatMoney(p.extraPerson, curr)} c/u`;
+    const extraLbl = document.getElementById('f-extra-label');
+    if (extraLbl) extraLbl.textContent = `Personas extra (+2): +${formatMoney(p.extraPerson, curr)} c/u`;
     const totalEl = document.getElementById('q-total-val');
     if (totalEl) totalEl.textContent = formatMoney(calcTotal(curr), curr);
     const totalLbl = document.getElementById('q-total-lbl');
     if (totalLbl) totalLbl.textContent = `Total estimado (${curr})`;
     const halfEl = document.getElementById('q-half-val');
-    if (halfEl) {
-      const half = calcTotal(curr) / 2;
-      halfEl.textContent = formatMoney(half, curr);
-    }
+    if (halfEl) halfEl.textContent = formatMoney(calcTotal(curr) / 2, curr);
     const waBtn = document.getElementById('wa-submit-btn');
-    if (waBtn) waBtn.href = buildWhatsAppUrl();
+    if (waBtn && !String(CONFIG.sheetWebhookUrl || '').trim()) {
+      waBtn.href = buildWhatsAppUrl(false);
+    }
   };
 
   function renderProgress() {
-    const pct = Math.round(((state.step + 1) / totalSteps) * 100);
+    const pct = Math.round(((state.step + 1) / TOTAL_STEPS) * 100);
     return `
       <div class="quiz-top">
-        ${state.step > 0 ? `<button type="button" class="quiz-back" id="quiz-back-btn">← Atrás</button>` : `<span>Maqueta sin tarjeta</span>`}
-        <span aria-live="polite">Paso ${state.step + 1} de ${totalSteps} · ${pct}%</span>
+        ${state.step > 0 ? `<button type="button" class="quiz-back" id="quiz-back-btn">← Atrás</button>` : `<span>Previa gratis · Sin tarjeta</span>`}
+        <span aria-live="polite">Paso ${state.step + 1} de ${TOTAL_STEPS} · ${pct}%</span>
       </div>
-      <div class="quiz-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${totalSteps}" aria-valuenow="${state.step + 1}">
+      <div class="quiz-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${TOTAL_STEPS}" aria-valuenow="${state.step + 1}">
         <div class="quiz-progress-bar" style="width:${pct}%"></div>
       </div>
     `;
   }
 
+  function renderTapStep(title, sub, options, currentVal, dataAttr) {
+    return `
+      <h1 class="quiz-title">${title}</h1>
+      <p class="quiz-sub">${sub}</p>
+      <div class="option-grid ${options.length <= 4 ? 'is-single' : ''}">
+        ${options.map(([val, desc]) => `
+          <button type="button" class="option-card ${currentVal === val ? 'is-selected' : ''}" ${dataAttr}="${escapeHtml(val)}">
+            <div><strong>${val}</strong>${desc ? `<span>${desc}</span>` : ''}</div>
+            <span class="option-arrow">›</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }
+
   function render() {
+    const b = BRANCH_COPY[state.branch] || BRANCH_COPY.couple;
     let html = renderProgress();
 
     if (state.step === 0) {
-      html += `
-        <h1 class="quiz-title">¿A quién le quieres regalar esta película?</h1>
-        <p class="quiz-sub">Un toque y avanzamos. Tardas menos de 2 minutos y ves la maqueta de su portada antes de pagar.</p>
-        <div class="option-grid">
-          ${recipientOptions.map((o) => `
-            <button type="button" class="option-card ${state.recipient === o.val ? 'is-selected' : ''}" data-pick-recipient="${o.val}">
-              <div><strong>${o.val}</strong><span>${o.sub}</span></div>
-              <span class="option-arrow">›</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
+      html += renderTapStep(
+        '¿A quién le quieres regalar esta película?',
+        'Casi todo es de un solo toque. Las preguntas se adaptan automáticamente a tu elección.',
+        [
+          ['Mi pareja (ella)', 'Novia, esposa o prometida'],
+          ['Mi pareja (él)', 'Novio, esposo o prometido'],
+          ['Mi hijo o hija', 'Cuento mágico donde es el héroe'],
+          ['Mi mamá', 'La reina de la casa'],
+          ['Mi papá', 'Ejemplo y corazón de la familia'],
+          ['Mis papás', 'Su historia de vida juntos'],
+          ['Mis abuelos', 'Para emocionar a toda la mesa'],
+          ['Mi mejor amigo/a', 'Aventuras y complicidad real'],
+          ['Una pareja amiga', 'Regalo único que nadie espera'],
+          ['Otra persona especial', 'Adaptamos la historia'],
+        ],
+        state.recipient,
+        'data-pick-recipient'
+      );
     } else if (state.step === 1) {
-      html += `
-        <h1 class="quiz-title">¿Cuál es la ocasión?</h1>
-        <p class="quiz-sub">Adaptamos la ambientación, la música y el cierre de tu guion a este momento.</p>
-        <div class="option-grid">
-          ${occasionOptions.map((o) => `
-            <button type="button" class="option-card ${state.occasion === o.val ? 'is-selected' : ''}" data-pick-occasion="${o.val}">
-              <div><strong>${o.val}</strong><span>${o.sub}</span></div>
-              <span class="option-arrow">›</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
+      html += renderTapStep(
+        '¿Para qué ocasión es su película?',
+        'Ajustamos la ambientación, la música y el cierre.',
+        [
+          ['Navidad (24 de dic)', 'Para ver en el TV en Nochebuena'],
+          ['Fin de Año 2026 / Bienvenido 2027', 'Resumen emotivo del año'],
+          ['Aniversario', 'Celebrar su historia juntos'],
+          ['Cumpleaños', 'Un regalo inolvidable'],
+          ['Declaración de amor', 'Sorprender de verdad'],
+          ['Porque sí', 'Recordarle cuánto importa'],
+        ],
+        state.occasion,
+        'data-pick-occasion'
+      );
     } else if (state.step === 2) {
-      const cfg = getStageConfig();
-      html += `
-        <h1 class="quiz-title">${cfg.title}</h1>
-        <p class="quiz-sub">${cfg.sub}</p>
-        <div class="option-grid is-single">
-          ${cfg.options.map((o) => `
-            <button type="button" class="option-card ${state.durationLabel === o.val ? 'is-selected' : ''}" data-pick-time="${o.val}">
-              <div><strong>${o.val}</strong><span>${o.sub}</span></div>
-              <span class="option-arrow">›</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
+      html += renderTapStep(b.stage.title, b.stage.sub, b.stage.options, state.stage, 'data-pick-stage');
     } else if (state.step === 3) {
-      const cfg = getSparkConfig();
+      html += renderTapStep(b.s1.title, b.s1.sub, b.s1.options, state.scene1, 'data-pick-s1');
+    } else if (state.step === 4) {
+      html += renderTapStep(b.s2.title, b.s2.sub, b.s2.options, state.scene2, 'data-pick-s2');
+    } else if (state.step === 5) {
+      html += renderTapStep(b.s3.title, b.s3.sub, b.s3.options, state.scene3, 'data-pick-s3');
+    } else if (state.step === 6) {
+      html += renderTapStep(b.s4.title, b.s4.sub, b.s4.options, state.scene4, 'data-pick-s4');
+    } else if (state.step === 7) {
+      html += renderTapStep(
+        '¿Qué sentimiento quieres dejar al final?',
+        'Así afinamos el ritmo de la voz y la música.',
+        [
+          ['Lágrimas de emoción', 'Nostalgia cálida y piel de gallina'],
+          ['Risas y ternura', 'Cercana, divertida y luminosa'],
+          ['Orgullo y gratitud', 'Celebrar todo lo vivido'],
+          ['Pura magia de cuento', 'Estilo película familiar clásica'],
+        ],
+        state.mood,
+        'data-pick-mood'
+      );
+    } else if (state.step === 8) {
+      html += renderTapStep(
+        '¿Qué ambiente visual prefieres?',
+        'El escenario donde cobrarán vida sus personajes.',
+        [
+          ['Pueblo navideño iluminado', 'Luces doradas y plazas cálidas'],
+          ['Sala acogedora con árbol', 'Hogar, chimenea y Nochebuena'],
+          ['Noche estrellada y luces', 'Romántico y cinematográfico'],
+          ['Cuento clásico de castillo', 'Fantasía atemporal'],
+        ],
+        state.setting,
+        'data-pick-setting'
+      );
+    } else if (state.step === 9) {
+      html += renderTapStep(
+        '¿Cuántos protagonistas salen?',
+        '2 personas van incluidas. Cada persona adicional cuesta solo +$15.000 COP (+$6 USD).',
+        [
+          ['2 personas (incluidas)', 'Sin costo adicional'],
+          ['3 personas (+1 extra)', 'Perfecto para familia pequeña'],
+          ['4 personas (+2 extra)', 'Pareja + 2 hijos o familia'],
+          ['5 o más personas (+3 extra)', 'Lo confirmamos contigo'],
+        ],
+        state.protagonistCount,
+        'data-pick-count'
+      );
+    } else if (state.step === 10) {
+      html += renderTapStep(
+        '¿Sale una mascota? (¡Va GRATIS!)',
+        'Si tienes perro, gato o mascota, la incluimos en las escenas.',
+        [
+          ['No por ahora', 'Solo personas'],
+          ['Sí, nuestro perro', 'Pones su nombre en el siguiente paso'],
+          ['Sí, nuestro gato', 'Pones su nombre en el siguiente paso'],
+          ['Sí, otra mascota', 'Pones cuál en el siguiente paso'],
+        ],
+        state.pet,
+        'data-pick-pet'
+      );
+    } else if (state.step === 11) {
       html += `
-        <h1 class="quiz-title">${cfg.title}</h1>
-        <p class="quiz-sub">${cfg.sub}</p>
+        <h1 class="quiz-title">¿Cómo se llaman los protagonistas?</h1>
+        <p class="quiz-sub">Escríbelos tal como quieres que los diga la narradora${state.pet !== 'No por ahora' ? ' (incluye el nombre y color de tu mascota)' : ''}.</p>
         <div class="field-group">
-          <label for="f-protagonists">Nombres de los protagonistas (y mascotas gratis)</label>
+          <label for="f-protagonists">Nombres</label>
           <input id="f-protagonists" class="field-input" type="text" placeholder="Ej: Laura, Mateo y nuestro perro Milo" value="${escapeHtml(state.protagonists)}" />
-        </div>
-        <div class="field-group">
-          <label for="f-where">${cfg.qLabel}</label>
-          <textarea id="f-where" class="field-textarea" placeholder="${cfg.placeholder}">${escapeHtml(state.whereMet)}</textarea>
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
         </div>
       `;
-    } else if (state.step === 4) {
-      const suggestions = getTitleSuggestions();
+    } else if (state.step === 12) {
       html += `
-        <h1 class="quiz-title">Un recuerdo inolvidable y el título de la portada</h1>
-        <p class="quiz-sub">Ese detalle real es lo que hace que toda la sala se emocione al verlo en el TV.</p>
+        <h1 class="quiz-title">¿Quieres sumar algún detalle propio? <span style="font-weight:400; color:var(--subtle);">(Opcional)</span></h1>
+        <p class="quiz-sub">Una fecha, un apodo, un lugar o una anécdota cortita. Si prefieres no escribir, dale Saltar.</p>
         <div class="field-group">
-          <label for="f-memory">Anécdota o recuerdo favorito (opcional si prefieres enviarlo por audio)</label>
-          <textarea id="f-memory" class="field-textarea" placeholder="Ej: Los domingos bailando en la cocina, el viaje a la costa, o lo mucho que lucha mamá por todos...">${escapeHtml(state.memory)}</textarea>
-        </div>
-        <div class="field-group">
-          <label for="f-title">Título para la portada (toca una idea o escribe el tuyo)</label>
-          <input id="f-title" class="field-input" type="text" placeholder="Ej: Laura & Mateo: Nuestra Navidad" value="${escapeHtml(state.posterTitle)}" />
-          <div class="chip-row">
-            ${suggestions.map((s) => `<button type="button" class="title-chip" data-title-chip="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
-          </div>
-        </div>
-        <div class="field-group">
-          <label for="f-dedication">Dedicatoria final (sale en los créditos al terminar)</label>
-          <input id="f-dedication" class="field-input" type="text" placeholder="Ej: Para ti, con todo mi amor — Tu esposo" value="${escapeHtml(state.dedication)}" />
+          <label for="f-extra-note">Frase o recuerdo extra</label>
+          <textarea id="f-extra-note" class="field-textarea" placeholder="Ej: Se conocieron en Medellín en 2021, siempre bailan salsa en la cocina...">${escapeHtml(state.extraNote)}</textarea>
         </div>
         <div class="quiz-footer-actions">
-          <button type="button" class="btn btn-primary" id="quiz-next-btn">Ver maqueta de portada →</button>
+          <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
+          <button type="button" class="btn btn-secondary" id="quiz-skip-btn">Saltar</button>
         </div>
       `;
-    } else if (state.step === 5) {
-      const displayTitle = state.posterTitle || (state.protagonists ? `La Historia de ${state.protagonists}` : 'Nuestra Historia de Navidad');
+    } else if (state.step === 13) {
+      const suggestions = b.titles(state.protagonists || 'Nosotros');
       html += `
-        <h1 class="quiz-title">Maqueta de portada personalizada sin costo</h1>
-        <p class="quiz-sub">Esta es una vista previa del diseño de portada con tus datos. Si quieres, prueba una foto tuya aquí abajo (<strong>no se sube a ningún servidor</strong>, solo la ves tú).</p>
+        <h1 class="quiz-title">Elige el título para la portada</h1>
+        <p class="quiz-sub">Toca una opción o escribe el tuyo.</p>
+        <div class="chip-row" style="margin-bottom:14px;">
+          ${suggestions.map((s) => `<button type="button" class="title-chip" data-title-chip="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+        </div>
+        <div class="field-group">
+          <label for="f-title">Título</label>
+          <input id="f-title" class="field-input" type="text" placeholder="${escapeHtml(suggestions[0])}" value="${escapeHtml(state.posterTitle)}" />
+        </div>
+        <div class="quiz-footer-actions">
+          <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
+        </div>
+      `;
+    } else if (state.step === 14) {
+      html += `
+        <h1 class="quiz-title">¿Qué dedicatoria va al final?</h1>
+        <p class="quiz-sub">Toca una frase o escribe la tuya. Sale en pantalla al terminar la película.</p>
+        <div class="chip-row" style="margin-bottom:14px;">
+          ${b.dedications.map((d) => `<button type="button" class="title-chip" data-dedication-chip="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join('')}
+        </div>
+        <div class="field-group">
+          <label for="f-dedication">Dedicatoria final</label>
+          <input id="f-dedication" class="field-input" type="text" placeholder="${escapeHtml(b.dedications[0])}" value="${escapeHtml(state.dedication)}" />
+        </div>
+        <div class="quiz-footer-actions">
+          <button type="button" class="btn btn-primary" id="quiz-next-btn">Subir foto para previa gratis →</button>
+        </div>
+      `;
+    } else if (state.step === 15) {
+      const displayTitle = state.posterTitle || (state.protagonists ? `La Historia de ${state.protagonists}` : 'Nuestra Película de Navidad');
+      html += `
+        <h1 class="quiz-title">Sube 1 o 2 fotos para tu previa gratis</h1>
+        <p class="quiz-sub">Las comprimimos automáticamente para que suban rápido. Si prefieres, puedes saltar este paso y enviarlas por WhatsApp.</p>
         <div class="poster-preview">
-          <img id="poster-preview-img" src="${choosePreviewImage()}" alt="Maqueta de portada de película personalizada" loading="eager" />
+          <img id="poster-preview-img" src="${choosePreviewImage()}" alt="Maqueta de portada" loading="eager" />
           <div class="poster-overlay">
             <div class="poster-top">Una película original · ${escapeHtml(state.occasion || 'Navidad')}</div>
             <div>
               <p class="poster-title">${escapeHtml(displayTitle)}</p>
-              <p class="poster-sub">Incluye tu dedicatoria personalizada al final de la película</p>
+              <p class="poster-sub">Incluye tu dedicatoria personalizada al final</p>
             </div>
           </div>
-          <div class="poster-watermark"><span>MAQUETA DE PORTADA</span></div>
+          <div class="poster-watermark"><span>${uploadedPhotos.length ? 'FOTO LISTA ✓' : 'VISTA PREVIA'}</span></div>
         </div>
         <div class="photo-picker-box">
-          <span><strong>Opcional:</strong> Previsualiza con tu foto (100% privado en tu celular)</span>
+          <span id="photo-status-txt">${uploadedPhotos.length ? `<strong>${uploadedPhotos.length} foto(s) lista(s)</strong> para enviar.` : 'Elige 1 o 2 fotos claras de los protagonistas.'}</span>
           <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-            Probar con mi foto
-            <input type="file" id="local-photo-input" accept="image/*" style="display:none;" />
+            ${uploadedPhotos.length ? 'Cambiar fotos' : 'Elegir fotos'}
+            <input type="file" id="local-photo-input" accept="image/*" multiple style="display:none;" />
           </label>
         </div>
         <div class="privacy-note">
-          Privacidad real: cuando nos envíes tus fotos por WhatsApp para producir la película, <strong>se eliminan 48 horas después de la entrega</strong>. Nunca publicamos nada sin tu permiso.
+          Privacidad garantizada: tus fotos se usan solo para tu película y se eliminan <strong>48 horas después de entregar</strong>.
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Elegir duración y extras →</button>
         </div>
       `;
-    } else if (state.step === 6) {
+    } else if (state.step === 16) {
       const curr = getCurrency();
       const p = CONFIG.prices[curr];
       html += `
-        <h1 class="quiz-title">Elige la duración y personaliza tu entrega</h1>
-        <p class="quiz-sub">Pago único, sin suscripciones. Incluye 2 personas + mascotas gratis y 1 ajuste de personajes sin costo.</p>
+        <h1 class="quiz-title">Elige la duración y tus extras</h1>
+        <p class="quiz-sub">Pago único, sin suscripciones. Primero recibes tu previa gratis por WhatsApp antes de pagar el 50%.</p>
         <div class="option-grid is-single" style="margin-bottom:18px;">
           ${['130', '200', '300'].map((k) => `
             <button type="button" class="option-card ${state.tier === k ? 'is-selected' : ''}" data-pick-tier="${k}" aria-pressed="${state.tier === k ? 'true' : 'false'}">
               <div>
                 <strong>${CONFIG.tierLabels[k]}</strong>
-                <span>${k === '300' ? 'El favorito: solo un poquito más por 1 minuto entero extra' : k === '200' ? 'Ideal para 8 a 10 recuerdos ilustrados' : 'Perfecto para un mensaje corto y directo'}</span>
+                <span>${k === '300' ? 'El favorito: solo un poco más por 1 min entero extra' : k === '200' ? '9 a 11 escenas' : '6 a 8 escenas'}</span>
               </div>
-              <strong style="color:var(--crimson); white-space:nowrap;" data-q-tier-price="${k}">${formatMoney(p.base[k], curr)}</strong>
+              <strong style="color:var(--marke); white-space:nowrap;" data-q-tier-price="${k}">${formatMoney(p.base[k], curr)}</strong>
             </button>
           `).join('')}
         </div>
-
         <div class="field-group">
-          <label id="f-extra-label" for="f-extra-people">Personas adicionales (más de 2): +${formatMoney(p.extraPerson, curr)} c/u</label>
+          <label id="f-extra-label" for="f-extra-people">Personas extra (+2): +${formatMoney(p.extraPerson, curr)} c/u</label>
           <select id="f-extra-people" class="field-input">
             ${[0, 1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${state.extraPeople === n ? 'selected' : ''}>${n} persona(s) extra</option>`).join('')}
           </select>
         </div>
-
-        <p style="font-weight:700; font-size:14px; margin:16px 0 8px;">Extras opcionales (muy recomendados):</p>
+        <p style="font-weight:700; font-size:14.5px; margin:16px 0 8px;">Extras opcionales:</p>
         <div class="option-grid is-single">
           ${Object.keys(CONFIG.upsellLabels).map((k) => `
             <button type="button" class="option-card ${state.upsells[k] ? 'is-selected' : ''}" data-toggle-upsell="${k}" aria-pressed="${state.upsells[k] ? 'true' : 'false'}">
               <div><strong>${CONFIG.upsellLabels[k]}</strong><span data-q-upsell-status="${k}">${state.upsells[k] ? 'Agregado ✓' : 'Toca para agregar'}</span></div>
-              <strong style="color:var(--crimson); white-space:nowrap;" data-q-upsell-price="${k}">+${formatMoney(p.upsells[k], curr)}</strong>
+              <strong style="color:var(--marke); white-space:nowrap;" data-q-upsell-price="${k}">+${formatMoney(p.upsells[k], curr)}</strong>
             </button>
           `).join('')}
         </div>
-
         <div class="summary-box">
           <div class="summary-line"><span id="q-total-lbl">Total estimado (${curr})</span><span id="q-total-val">${formatMoney(calcTotal(curr), curr)}</span></div>
         </div>
         <div class="quiz-footer-actions">
-          <button type="button" class="btn btn-primary" id="quiz-next-btn">Confirmar resumen →</button>
+          <button type="button" class="btn btn-primary" id="quiz-next-btn">Finalizar pedido →</button>
         </div>
       `;
     } else {
       const curr = getCurrency();
-      const p = CONFIG.prices[curr];
-      const waOk = isRealWhatsAppConfigured();
-      if (!waOk) console.error('[Nuestra Película] CONFIG.whatsappNumber sigue siendo placeholder (573000000000). Reemplázalo en app.js antes de publicar pauta.');
-      const waUrl = buildWhatsAppUrl();
-      const half = calcTotal(curr) / 2;
+      const hasWebhook = Boolean(String(CONFIG.sheetWebhookUrl || '').trim());
       html += `
-        <h1 class="quiz-title">¡Todo listo para crear tu película!</h1>
-        <p class="quiz-sub">Reserva tu cupo enviando este resumen por WhatsApp. Solo pagas el <strong>50% para reservar</strong> (<span id="q-half-val">${formatMoney(half, curr)}</span>) y el 50% restante <strong>solo cuando apruebes el guion y la muestra con marca de agua</strong>. Si no alcanzamos a entregar antes del 24 a las 4:00 p. m., te devolvemos el 100%.</p>
-        ${!waOk ? `<div class="warn-banner"><strong>Modo vista previa:</strong> aún falta configurar el número real de WhatsApp en <code>app.js</code>. Puedes probar <strong>Copiar resumen</strong> aquí abajo.</div>` : ''}
+        <h1 class="quiz-title">¡Listo! Pide tu previa gratis</h1>
+        <p class="quiz-sub">Tu código único es <strong>#${getOrderCode()}</strong>. Primero te enviamos la previa de sus personajes gratis por WhatsApp; si te encanta, reservas con el 50% (<strong><span id="q-half-val">${formatMoney(calcTotal(curr) / 2, curr)}</span></strong>) y el otro 50% solo cuando apruebes el guion y la muestra.</p>
         <div class="field-group">
           <label for="f-buyer">Tu nombre (para saludarte en WhatsApp)</label>
           <input id="f-buyer" class="field-input" type="text" placeholder="Ej: Carlos Gómez" value="${escapeHtml(state.buyerName)}" />
         </div>
-        <div class="summary-box" id="quiz-summary-copy">
-          <div class="summary-line"><span>Para</span><strong>${escapeHtml(state.recipient || 'No especificado')}</strong></div>
+        <div class="summary-box">
+          <div class="summary-line"><span>Código</span><strong>#${getOrderCode()}</strong></div>
+          <div class="summary-line"><span>Para</span><strong>${escapeHtml(state.recipient || '-')}</strong></div>
           <div class="summary-line"><span>Ocasión</span><strong>${escapeHtml(state.occasion || 'Navidad')}</strong></div>
           <div class="summary-line"><span>Plan</span><strong>${CONFIG.tierLabels[state.tier]}</strong></div>
-          <div class="summary-line"><span>Personas extra</span><strong>${state.extraPeople}</strong></div>
-          ${Object.keys(state.upsells).filter((k) => state.upsells[k]).map((k) => `
-            <div class="summary-line"><span>${CONFIG.upsellLabels[k]}</span><strong data-q-upsell-price="${k}">+${formatMoney(p.upsells[k], curr)}</strong></div>
-          `).join('')}
+          <div class="summary-line"><span>Fotos adjuntas</span><strong>${uploadedPhotos.length ? `${uploadedPhotos.length} lista(s)` : 'Enviar por WhatsApp'}</strong></div>
           <div class="summary-line"><span id="q-total-lbl">Total (${curr})</span><span id="q-total-val">${formatMoney(calcTotal(curr), curr)}</span></div>
         </div>
         <div class="quiz-footer-actions">
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg" id="wa-submit-btn">Enviar pedido por WhatsApp →</a>
+          <a href="${buildWhatsAppUrl(!hasWebhook ? false : true)}" class="btn btn-whatsapp btn-lg" id="wa-submit-btn">Enviar y pedir previa por WhatsApp →</a>
           <button type="button" class="btn btn-secondary btn-lg" id="copy-order-btn">Copiar resumen</button>
-          ${CONFIG.paymentLink ? `<a href="${CONFIG.paymentLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Pagar con tarjeta / PSE</a>` : ''}
+          ${CONFIG.paymentLink ? `<a href="${CONFIG.paymentLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Pagar con Bold / PSE</a>` : ''}
         </div>
         <div class="privacy-note">
-          <strong>Pagos en Colombia y desde el exterior:</strong> Nequi, Daviplata, Bancolombia, QR Bre-B, PSE y <strong>Link de pago Bold en COP o USD</strong> (tarjetas internacionales desde EE. UU., España y Canadá). También PayPal como respaldo.
+          <strong>Pagos en Colombia y exterior:</strong> Nequi, Daviplata, Bancolombia, QR Bre-B, PSE, Link Bold en COP/USD y PayPal. Fotos borradas 48h tras entregar.
         </div>
       `;
     }
@@ -820,8 +1048,7 @@ function initQuiz() {
   function saveTextFields() {
     const map = {
       'f-protagonists': 'protagonists',
-      'f-where': 'whereMet',
-      'f-memory': 'memory',
+      'f-extra-note': 'extraNote',
       'f-title': 'posterTitle',
       'f-dedication': 'dedication',
       'f-buyer': 'buyerName',
@@ -838,28 +1065,33 @@ function initQuiz() {
   function bindEvents() {
     const back = document.getElementById('quiz-back-btn');
     if (back) back.addEventListener('click', () => { saveTextFields(); goToStep(state.step - 1); });
-
     const next = document.getElementById('quiz-next-btn');
     if (next) next.addEventListener('click', () => { saveTextFields(); goToStep(state.step + 1); });
+    const skip = document.getElementById('quiz-skip-btn');
+    if (skip) skip.addEventListener('click', () => { goToStep(state.step + 1); });
 
-    root.querySelectorAll('[data-pick-recipient]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.recipient = btn.dataset.pickRecipient;
-        goToStep(1);
-      });
-    });
-
-    root.querySelectorAll('[data-pick-occasion]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.occasion = btn.dataset.pickOccasion;
-        goToStep(2);
-      });
-    });
-
-    root.querySelectorAll('[data-pick-time]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.durationLabel = btn.dataset.pickTime;
-        goToStep(3);
+    const tapMap = [
+      ['data-pick-recipient', (v) => { state.recipient = v; state.branch = getBranchForRecipient(v); }],
+      ['data-pick-occasion', (v) => { state.occasion = v; }],
+      ['data-pick-stage', (v) => { state.stage = v; }],
+      ['data-pick-s1', (v) => { state.scene1 = v; }],
+      ['data-pick-s2', (v) => { state.scene2 = v; }],
+      ['data-pick-s3', (v) => { state.scene3 = v; }],
+      ['data-pick-s4', (v) => { state.scene4 = v; }],
+      ['data-pick-mood', (v) => { state.mood = v; }],
+      ['data-pick-setting', (v) => { state.setting = v; }],
+      ['data-pick-count', (v) => {
+        state.protagonistCount = v;
+        state.extraPeople = v.startsWith('3') ? 1 : v.startsWith('4') ? 2 : v.startsWith('5') ? 3 : 0;
+      }],
+      ['data-pick-pet', (v) => { state.pet = v; }],
+    ];
+    tapMap.forEach(([attr, fn]) => {
+      root.querySelectorAll(`[${attr}]`).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fn(btn.getAttribute(attr));
+          goToStep(state.step + 1);
+        });
       });
     });
 
@@ -871,23 +1103,33 @@ function initQuiz() {
         saveState();
       });
     });
+    root.querySelectorAll('[data-dedication-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const input = document.getElementById('f-dedication');
+        if (input) input.value = chip.dataset.dedicationChip;
+        state.dedication = chip.dataset.dedicationChip;
+        saveState();
+      });
+    });
 
     const localPhotoInput = document.getElementById('local-photo-input');
     if (localPhotoInput) {
-      localPhotoInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          localPhotoDataUrl = String(reader.result || '');
+      localPhotoInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 2);
+        if (!files.length) return;
+        const statusEl = document.getElementById('photo-status-txt');
+        if (statusEl) statusEl.textContent = 'Optimizando fotos...';
+        try {
+          uploadedPhotos = await Promise.all(files.map((f) => compressImageFile(f)));
           const img = document.getElementById('poster-preview-img');
-          if (img && localPhotoDataUrl) img.src = localPhotoDataUrl;
-        };
-        reader.readAsDataURL(file);
+          if (img && uploadedPhotos[0]) img.src = uploadedPhotos[0].dataUrl;
+          if (statusEl) statusEl.innerHTML = `<strong>${uploadedPhotos.length} foto(s) lista(s)</strong> (comprimidas para envío rápido).`;
+        } catch (_) {
+          if (statusEl) statusEl.textContent = 'No pudimos leer esa imagen; puedes enviarla por WhatsApp.';
+        }
       });
     }
 
-    /* Toggle tier IN PLACE (no innerHTML wipe -> zero phantom hover border!) */
     root.querySelectorAll('[data-pick-tier]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.tier = btn.dataset.pickTier;
@@ -901,7 +1143,6 @@ function initQuiz() {
       });
     });
 
-    /* Toggle upsells IN PLACE (no innerHTML wipe -> zero phantom hover border!) */
     root.querySelectorAll('[data-toggle-upsell]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const k = btn.dataset.toggleUpsell;
@@ -930,33 +1171,30 @@ function initQuiz() {
       buyerEl.addEventListener('input', () => {
         state.buyerName = buyerEl.value.trim();
         saveState();
-        waBtn.href = buildWhatsAppUrl();
+        if (!String(CONFIG.sheetWebhookUrl || '').trim()) {
+          waBtn.href = buildWhatsAppUrl(false);
+        }
       });
     }
 
-    if (waBtn && isRealWhatsAppConfigured() && String(CONFIG.sheetWebhookUrl || '').trim()) {
+    if (waBtn && isRealWhatsAppConfigured()) {
       waBtn.addEventListener('click', async (e) => {
+        const hasWebhook = Boolean(String(CONFIG.sheetWebhookUrl || '').trim());
+        if (!hasWebhook) return; // direct WhatsApp full summary link
         e.preventDefault();
-        const prev = waBtn.textContent;
-        waBtn.textContent = 'Guardando pedido...';
-        const saved = await sendOrderToSheet();
-        waBtn.textContent = prev;
-        const targetUrl = buildWhatsAppUrl(saved);
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      });
-    } else if (waBtn && !isRealWhatsAppConfigured()) {
-      waBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        copyText(buildOrderText()).then(() => {
-          waBtn.textContent = 'Resumen copiado (falta WhatsApp real)';
-        });
+        waBtn.textContent = 'Guardando pedido y fotos...';
+        waBtn.style.pointerEvents = 'none';
+        const saved = await sendOrderToSheetAndDrive();
+        const target = buildWhatsAppUrl(saved);
+        // Same-tab redirect avoids popup blockers in TikTok/IG in-app browsers
+        window.location.href = target;
       });
     }
 
     const copyOrderBtn = document.getElementById('copy-order-btn');
     if (copyOrderBtn) {
       copyOrderBtn.addEventListener('click', async () => {
-        const ok = await copyText(buildOrderText());
+        const ok = await copyText(buildFullOrderText());
         copyOrderBtn.textContent = ok ? '¡Resumen copiado!' : 'Copia manual requerida';
         setTimeout(() => { copyOrderBtn.textContent = 'Copiar resumen'; }, 2000);
       });
@@ -966,7 +1204,7 @@ function initQuiz() {
   render();
 }
 
-/* ---------- Copy-to-Clipboard for Ad Studio (anuncios.html) ---------- */
+/* ---------- Copy-to-Clipboard for Ad Studio ---------- */
 function initCopyButtons() {
   document.querySelectorAll('[data-copy-target]').forEach((btn) => {
     btn.addEventListener('click', async () => {
