@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gabarito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261221r4" />
+  <link rel="stylesheet" href="styles.css?v=20261221r5" />
 </head>
 <body>
   <div class="saal">
@@ -122,43 +122,33 @@
       </div>
     </section>
 
-    <!-- SHEET 3: EXAMPLE FILM (flush bleed + big crimson play button) -->
+    <!-- SHEET 3: EXAMPLE FILM (real 1:30 min MP4 + big crimson play button) -->
     <section class="blatt blatt-kino" id="pelicula">
-      <div class="kino-frame" id="cinema-player" role="region" aria-label="Recorrido de película de ejemplo">
-        <div class="cinema-slide is-active is-playing">
-          <img src="assets/scene-couple.jpg" alt="Escena 1: el comienzo" />
-        </div>
-        <div class="cinema-slide">
-          <img src="assets/older-couple-lights.jpg" alt="Escena 2: su historia" />
-        </div>
-        <div class="cinema-slide">
-          <img src="assets/scene-family.jpg" alt="Escena 3: la familia" />
-        </div>
-        <div class="cinema-slide">
-          <img src="assets/hero-tv-couple.jpg" alt="Escena 4: Nochebuena" />
-        </div>
-        <div class="cinema-vignette"></div>
-        <button type="button" class="kino-play-big" id="cinema-big-play" aria-label="Reproducir o pausar ejemplo">
+      <div class="kino-frame has-video" id="cinema-player" role="region" aria-label="Película real de ejemplo de Camila y Eduardo">
+        <video
+          id="demo-video"
+          class="kino-video"
+          playsinline
+          preload="metadata"
+          poster="assets/demo-poster.jpg?v=20261221r5"
+        >
+          <source src="assets/demo-pelicula.mp4?v=20261221r5" type="video/mp4" />
+          Tu navegador no soporta video HTML5.
+        </video>
+        <button type="button" class="kino-play-big" id="cinema-big-play" aria-label="Reproducir película de ejemplo con audio">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         </button>
-        <p class="cinema-subtitle" id="cinema-subtitle"></p>
-        <div class="cinema-controls">
-          <button type="button" class="cinema-btn" id="cinema-play-btn" aria-pressed="true">Pausar</button>
-          <div class="cinema-progress" aria-hidden="true">
-            <div class="cinema-progress-fill" id="cinema-progress-fill"></div>
-          </div>
-          <button type="button" class="cinema-btn" id="cinema-audio-btn" aria-pressed="false">Música: OFF</button>
-        </div>
       </div>
 
       <div class="kino-bottom">
         <div>
-          <h2>Laura y Mateo <span class="rot">ya tienen la suya.</span></h2>
-          <div class="cinema-scene-dots" role="tablist" aria-label="Capítulos de ejemplo">
-            <button type="button" class="scene-dot is-active" role="tab" aria-selected="true">1. El comienzo</button>
-            <button type="button" class="scene-dot" role="tab" aria-selected="false">2. Su historia</button>
-            <button type="button" class="scene-dot" role="tab" aria-selected="false">3. Familia</button>
-            <button type="button" class="scene-dot" role="tab" aria-selected="false">4. Nochebuena</button>
+          <h2>Camila y Eduardo <span class="rot">ya tienen la suya.</span></h2>
+          <p class="kino-caption" style="margin:6px 0 12px; color:#574c47; font-size:15px;">Ejemplo real de <strong>1:30 min</strong> (Plan Corto Esencial) con audio y música original.</p>
+          <div class="cinema-scene-dots" role="tablist" aria-label="Momentos de la película">
+            <button type="button" class="scene-dot is-active" data-seek="0" role="tab" aria-selected="true">1. Inicio</button>
+            <button type="button" class="scene-dot" data-seek="16" role="tab" aria-selected="false">2. Cómo se conocieron</button>
+            <button type="button" class="scene-dot" data-seek="52" role="tab" aria-selected="false">3. El beso en Melgar</button>
+            <button type="button" class="scene-dot" data-seek="75" role="tab" aria-selected="false">4. Nochebuena</button>
           </div>
         </div>
         <a href="crear.html" class="knopf">Crear mi película →</a>
@@ -356,12 +346,56 @@
     </footer>
   </div>
 
-  <script src="app.js?v=20261221r4"></script>
+  <script src="app.js?v=20261221r5"></script>
   <script>
-    document.getElementById('cinema-big-play')?.addEventListener('click', () => {
-      document.getElementById('cinema-play-btn')?.click();
-      document.getElementById('cinema-big-play')?.classList.toggle('is-hidden');
-    });
+    (function () {
+      const video = document.getElementById('demo-video');
+      const playBtn = document.getElementById('cinema-big-play');
+      const dots = Array.from(document.querySelectorAll('#pelicula .scene-dot[data-seek]'));
+      if (!video || !playBtn) return;
+
+      playBtn.addEventListener('click', () => {
+        video.controls = true;
+        video.play().catch(() => {});
+      });
+
+      video.addEventListener('play', () => {
+        playBtn.classList.add('is-hidden');
+        video.controls = true;
+      });
+      video.addEventListener('pause', () => {
+        playBtn.classList.remove('is-hidden');
+      });
+      video.addEventListener('ended', () => {
+        playBtn.classList.remove('is-hidden');
+      });
+
+      function setActiveDot(activeIdx) {
+        dots.forEach((d, idx) => {
+          d.classList.toggle('is-active', idx === activeIdx);
+          d.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
+        });
+      }
+
+      dots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => {
+          const sec = Number(dot.dataset.seek) || 0;
+          video.currentTime = sec;
+          video.controls = true;
+          video.play().catch(() => {});
+          setActiveDot(idx);
+        });
+      });
+
+      video.addEventListener('timeupdate', () => {
+        const t = video.currentTime;
+        let active = 0;
+        dots.forEach((d, idx) => {
+          if (t >= (Number(d.dataset.seek) || 0)) active = idx;
+        });
+        setActiveDot(active);
+      });
+    })();
   </script>
 </body>
 </html>
