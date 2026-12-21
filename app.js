@@ -7,7 +7,7 @@
 const CONFIG = {
   brandName: 'Nuestra Película',
   whatsappNumber: '573148641874', // +57 314 864 1874
-  sheetWebhookUrl: '', // <-- PEGA AQUÍ LA URL /exec DE APPS SCRIPT PARA LLENAR SHEET Y DRIVE EN PRIVADO
+  sheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbxDCmz_0vWrfeD7-9ujkmcw2_rT_J9F86Mu-hQtI3qXygrCuJi9JBE9rPbi5ZKkqYxspQ/exec',
   paymentLink: '', // <-- OPCIONAL: tu link de pago Bold / Wompi
   standardCutoffIso: '2026-12-22T23:59:59-05:00',
   christmasEveIso: '2026-12-24T16:00:00-05:00',
