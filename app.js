@@ -9,8 +9,8 @@ const CONFIG = {
   whatsappNumber: '573148641874', // +57 314 864 1874
   sheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbxDCmz_0vWrfeD7-9ujkmcw2_rT_J9F86Mu-hQtI3qXygrCuJi9JBE9rPbi5ZKkqYxspQ/exec',
   paymentLink: '', // <-- OPCIONAL: tu link de pago Bold / Wompi
-  standardCutoffIso: '2026-12-24T14:00:00-05:00',
-  christmasEveIso: '2026-12-24T14:00:00-05:00',
+  standardCutoffIso: '2026-12-24T12:00:00-05:00',
+  christmasEveIso: '2026-12-24T12:00:00-05:00',
   prices: {
     COP: {
       code: 'COP',
@@ -162,7 +162,7 @@ function startCountdown() {
 
   function tick() {
     const now = Date.now();
-    let msgHtml = 'Pide hasta el <strong>24 de diciembre (2:00 p. m.)</strong> y recíbela para Nochebuena';
+    let msgHtml = 'Pide hasta el <strong>24 de diciembre (12:00 p. m.)</strong> y recíbela para Nochebuena';
     let chipText = 'Entrega en 24h';
     if (now < standardCutoff) {
       const diff = standardCutoff - now;
