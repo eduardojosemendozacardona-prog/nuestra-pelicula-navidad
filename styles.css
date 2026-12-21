@@ -1157,17 +1157,17 @@ button {
 .title-chip { border: 1.5px solid var(--border); background: #fafafa; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
 .poster-preview { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; background: #111; border: 3px solid var(--gold); margin: 18px 0; }
 .poster-preview img { width: 100%; height: 100%; object-fit: cover; }
-.poster-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 45%, rgba(0,0,0,0.86) 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; color: #fff; text-align: center; }
-.poster-top { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #ffe270; }
-.poster-title { font-family: var(--schrift-titel); font-size: 28px; font-weight: 800; margin: 0; }
-.poster-sub { font-size: 13px; opacity: 0.9; margin: 4px 0 0; }
+.poster-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.88) 100%); display: flex; flex-direction: column; justify-content: space-between; padding: clamp(10px, 3vw, 18px) clamp(12px, 3.5vw, 20px); color: #fff; text-align: center; }
+.poster-top { font-size: clamp(9px, 2vw, 11px); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffe270; }
+.poster-title { font-family: var(--schrift-titel); font-size: clamp(16px, 4.4vw, 28px); font-weight: 800; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.poster-sub { font-size: clamp(10.5px, 2.6vw, 13px); opacity: 0.92; margin: 3px 0 0; }
 .poster-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.poster-watermark span { transform: rotate(-18deg); font-size: 17px; font-weight: 800; letter-spacing: 0.14em; color: rgba(255,255,255,0.48); border: 2px solid rgba(255,255,255,0.4); padding: 6px 14px; }
+.poster-watermark span { transform: rotate(-16deg); font-size: clamp(11px, 2.8vw, 17px); font-weight: 800; letter-spacing: 0.12em; color: rgba(255,255,255,0.42); border: 2px solid rgba(255,255,255,0.34); padding: 4px 12px; }
 .photo-picker-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 2px dashed var(--gold); background: var(--gold-soft); border-radius: 12px; font-size: 13.5px; }
 .warn-banner { background: #fff5df; border: 1.5px solid #f0c05a; color: #6f4800; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
 .summary-box { background: #f8f8f8; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px 18px; margin: 16px 0; font-size: 15px; }
-.summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
-.summary-line strong, .summary-line span:last-child { white-space: nowrap; }
+.summary-line { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.summary-line strong, .summary-line span:last-child { max-width: 100%; overflow-wrap: anywhere; text-align: right; }
 .summary-line:last-child { border-bottom: 0; font-size: 18px; font-weight: 800; color: var(--marke); }
 .quiz-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .privacy-note { margin-top: 14px; font-size: 13px; background: #ecf7f1; border: 1px solid #c6e6d5; color: var(--green); padding: 10px 14px; border-radius: 10px; }

@@ -596,12 +596,37 @@ function initQuiz() {
     safeStorageSet(window.sessionStorage, STORAGE_KEY, JSON.stringify(state));
   }
 
+  let isSubmitting = false;
+
   function getOrderCode() {
     if (!state.orderCode) {
-      state.orderCode = `NP-${Math.floor(1000 + Math.random() * 9000)}`;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let suffix = '';
+      for (let i = 0; i < 6; i += 1) suffix += chars[Math.floor(Math.random() * chars.length)];
+      state.orderCode = `NP-${suffix}`;
       saveState();
     }
     return state.orderCode;
+  }
+
+  function resetBranchFieldsIfChanged(nextBranch) {
+    if (nextBranch !== state.branch) {
+      state.branch = nextBranch;
+      state.stage = '';
+      state.scene1 = '';
+      state.scene2 = '';
+      state.scene3 = '';
+      state.scene4 = '';
+      state.posterTitle = '';
+      state.dedication = '';
+    }
+  }
+
+  function syncCountLabelFromExtra(extra) {
+    if (extra <= 0) state.protagonistCount = state.branch === 'kids' ? '1 protagonista (solo él/ella)' : '2 personas (incluidas)';
+    else if (extra === 1) state.protagonistCount = '3 personas (+1 extra)';
+    else if (extra === 2) state.protagonistCount = '4 personas (+2 extra)';
+    else state.protagonistCount = '5 o más personas (+3 extra)';
   }
 
   function goToStep(nextStep, pushHistory = true) {
@@ -624,9 +649,19 @@ function initQuiz() {
     }
   });
 
+  window.addEventListener('pageshow', () => {
+    isSubmitting = false;
+    const btn = document.getElementById('wa-submit-btn');
+    if (btn) {
+      btn.removeAttribute('aria-disabled');
+      btn.style.pointerEvents = '';
+      btn.textContent = 'Enviar y pedir previa por WhatsApp →';
+    }
+  });
+
   function calcTotal(curr = getCurrency()) {
     const p = CONFIG.prices[curr];
-    let total = p.base[state.tier] + (state.extraPeople || 0) * p.extraPerson;
+    let total = p.base[state.tier] + (Number(state.extraPeople) || 0) * p.extraPerson;
     Object.keys(state.upsells).forEach((k) => { if (state.upsells[k]) total += p.upsells[k]; });
     return total;
   }
@@ -658,13 +693,13 @@ function initQuiz() {
       scene4: state.scene4 || '',
       mood: state.mood || '',
       setting: state.setting || '',
-      protagonists: state.protagonists || '2 personas',
-      pet: state.pet || 'No',
+      protagonists: state.protagonists || 'Por confirmar',
+      pet: state.pet || 'No por ahora',
       extraNote: state.extraNote || '',
       posterTitle: state.posterTitle || 'Nuestra Historia',
-      dedication: state.dedication || '',
+      dedication: state.dedication || 'Por definir',
       planLabel: CONFIG.tierLabels[state.tier],
-      extraPeople: state.extraPeople || 0,
+      extraPeople: Number(state.extraPeople) || 0,
       extrasText: extrasList.length ? extrasList.join('; ') : 'Ninguno',
       currency: curr,
       totalFormatted: formatMoney(total, curr),
@@ -676,16 +711,22 @@ function initQuiz() {
   async function sendOrderToSheetAndDrive() {
     const url = String(CONFIG.sheetWebhookUrl || '').trim();
     if (!url) return false;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
     try {
+      // Apps Script Web Apps respond with opaque no-cors; timeout/network failures fall back to full WhatsApp summary.
       await fetch(url, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(buildOrderPayload()),
+        ...(ctrl ? { signal: ctrl.signal } : {}),
       });
       return true;
     } catch (_) {
       return false;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -694,7 +735,7 @@ function initQuiz() {
     const curr = getCurrency();
     const hello = state.buyerName ? `¡Hola! Soy ${state.buyerName}.` : '¡Hola!';
     const photoNote = uploadedPhotos.length
-      ? `Ya subí ${uploadedPhotos.length} foto(s) en el formulario.`
+      ? `Adjunté ${uploadedPhotos.length} foto(s) en el formulario (si no te llegan, te las reenvío por aquí).`
       : `Aquí te mando 1 o 2 fotos para mi previa gratis.`;
     return `${hello} Acabo de enviar mi pedido *#${code}* (${CONFIG.tierLabels[state.tier]} · ${formatMoney(calcTotal(curr), curr)}) en ${CONFIG.brandName}. ${photoNote}`;
   }
@@ -702,10 +743,12 @@ function initQuiz() {
   function buildFullOrderText() {
     const code = getOrderCode();
     const curr = getCurrency();
+    const extraCount = Number(state.extraPeople) || 0;
     const extras = Object.keys(state.upsells)
       .filter((k) => state.upsells[k])
       .map((k) => `• ${CONFIG.upsellLabels[k]} (+${formatMoney(CONFIG.prices[curr].upsells[k], curr)})`)
       .join('\n');
+    const cleanNote = String(state.extraNote || '').slice(0, 320);
     return [
       `¡Hola! Quiero mi película personalizada en ${CONFIG.brandName} (*#${code}*):`,
       ``,
@@ -717,8 +760,9 @@ function initQuiz() {
       `*Escena 3:* ${state.scene3 || '-'}`,
       `*Escena 4:* ${state.scene4 || '-'}`,
       `*Emoción / Ambiente:* ${state.mood || '-'} · ${state.setting || '-'}`,
-      `*Protagonistas:* ${state.protagonists || 'Por confirmar'} (+${state.extraPeople} extra) · *Mascota:* ${state.pet}`,
-      state.extraNote ? `*Detalle extra:* ${state.extraNote}` : '',
+      `*Protagonistas:* ${state.protagonists || 'Por confirmar'} (+${extraCount} extra) · *Mascota:* ${state.pet || 'No por ahora'}`,
+      `*Fotos:* ${uploadedPhotos.length ? `${uploadedPhotos.length} seleccionada(s) (las adjunto aquí)` : 'Las mando por aquí'}`,
+      cleanNote ? `*Detalle extra:* ${cleanNote}` : '',
       `*Título portada:* ${state.posterTitle || 'Nuestra Historia'}`,
       `*Dedicatoria:* ${state.dedication || 'Por definir'}`,
       ``,
@@ -733,7 +777,11 @@ function initQuiz() {
   }
 
   function buildWhatsAppUrl(useShort = false) {
-    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(useShort ? buildShortWhatsAppText() : buildFullOrderText())}`;
+    let text = useShort ? buildShortWhatsAppText() : buildFullOrderText();
+    if (encodeURIComponent(text).length > 1800) {
+      text = `${text.slice(0, 1100)}\n...(resumen acortado; usa Copiar resumen)`;
+    }
+    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
   }
 
   window.refreshQuizCurrency = () => {
@@ -811,17 +859,25 @@ function initQuiz() {
         'data-pick-recipient'
       );
     } else if (state.step === 1) {
+      const occasionOpts = state.branch === 'kids'
+        ? [
+            ['Navidad (24 de dic)', 'Para ver en el TV en Nochebuena'],
+            ['Cumpleaños', 'Un regalo inolvidable'],
+            ['Fin de Año 2026 / Bienvenido 2027', 'Resumen mágico del año'],
+            ['Porque sí', 'Recordarle cuánto lo amamos'],
+          ]
+        : [
+            ['Navidad (24 de dic)', 'Para ver en el TV en Nochebuena'],
+            ['Fin de Año 2026 / Bienvenido 2027', 'Resumen emotivo del año'],
+            ['Aniversario', 'Celebrar su historia juntos'],
+            ['Cumpleaños', 'Un regalo inolvidable'],
+            ['Declaración de amor', 'Sorprender de verdad'],
+            ['Porque sí', 'Recordarle cuánto importa'],
+          ];
       html += renderTapStep(
         '¿Para qué ocasión es su película?',
         'Ajustamos la ambientación, la música y el cierre.',
-        [
-          ['Navidad (24 de dic)', 'Para ver en el TV en Nochebuena'],
-          ['Fin de Año 2026 / Bienvenido 2027', 'Resumen emotivo del año'],
-          ['Aniversario', 'Celebrar su historia juntos'],
-          ['Cumpleaños', 'Un regalo inolvidable'],
-          ['Declaración de amor', 'Sorprender de verdad'],
-          ['Porque sí', 'Recordarle cuánto importa'],
-        ],
+        occasionOpts,
         state.occasion,
         'data-pick-occasion'
       );
@@ -855,22 +911,31 @@ function initQuiz() {
         [
           ['Pueblo navideño iluminado', 'Luces doradas y plazas cálidas'],
           ['Sala acogedora con árbol', 'Hogar, chimenea y Nochebuena'],
-          ['Noche estrellada y luces', 'Romántico y cinematográfico'],
+          ['Noche estrellada y luces', state.branch === 'kids' ? 'Mágico y cinematográfico' : 'Romántico y cinematográfico'],
           ['Cuento clásico de castillo', 'Fantasía atemporal'],
         ],
         state.setting,
         'data-pick-setting'
       );
     } else if (state.step === 9) {
+      const countOpts = state.branch === 'kids'
+        ? [
+            ['1 protagonista (solo él/ella)', 'Incluido en el precio'],
+            ['2 personas (incluidas)', 'Sin costo adicional'],
+            ['3 personas (+1 extra)', 'Hermanos o familia pequeña'],
+            ['4 personas (+2 extra)', 'Familia en escena'],
+            ['5 o más personas (+3 extra)', 'Lo confirmamos contigo'],
+          ]
+        : [
+            ['2 personas (incluidas)', 'Sin costo adicional'],
+            ['3 personas (+1 extra)', 'Perfecto para familia pequeña'],
+            ['4 personas (+2 extra)', 'Pareja + 2 hijos o familia'],
+            ['5 o más personas (+3 extra)', 'Lo confirmamos contigo'],
+          ];
       html += renderTapStep(
         '¿Cuántos protagonistas salen?',
-        '2 personas van incluidas. Cada persona adicional cuesta solo +$15.000 COP (+$6 USD).',
-        [
-          ['2 personas (incluidas)', 'Sin costo adicional'],
-          ['3 personas (+1 extra)', 'Perfecto para familia pequeña'],
-          ['4 personas (+2 extra)', 'Pareja + 2 hijos o familia'],
-          ['5 o más personas (+3 extra)', 'Lo confirmamos contigo'],
-        ],
+        'Hasta 2 personas van incluidas. Cada persona adicional cuesta solo +$15.000 COP (+$6 USD).',
+        countOpts,
         state.protagonistCount,
         'data-pick-count'
       );
@@ -893,19 +958,24 @@ function initQuiz() {
         <p class="quiz-sub">Escríbelos tal como quieres que los diga la narradora${state.pet !== 'No por ahora' ? ' (incluye el nombre y color de tu mascota)' : ''}.</p>
         <div class="field-group">
           <label for="f-protagonists">Nombres</label>
-          <input id="f-protagonists" class="field-input" type="text" placeholder="Ej: Laura, Mateo y nuestro perro Milo" value="${escapeHtml(state.protagonists)}" />
+          <input id="f-protagonists" class="field-input" type="text" maxlength="120" placeholder="${state.branch === 'kids' ? 'Ej: Sofía y su perrito Bruno' : 'Ej: Laura, Mateo y nuestro perro Milo'}" value="${escapeHtml(state.protagonists)}" />
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
         </div>
       `;
     } else if (state.step === 12) {
+      const notePlaceholder = state.branch === 'kids'
+        ? 'Ej: Ama los dinosaurios, siempre pide cuento antes de dormir...'
+        : state.branch === 'parents'
+          ? 'Ej: Su receta de buñuelos, las llamadas de todos los domingos...'
+          : 'Ej: Se conocieron en Medellín en 2021, siempre bailan salsa en la cocina...';
       html += `
         <h1 class="quiz-title">¿Quieres sumar algún detalle propio? <span style="font-weight:400; color:var(--subtle);">(Opcional)</span></h1>
         <p class="quiz-sub">Una fecha, un apodo, un lugar o una anécdota cortita. Si prefieres no escribir, dale Saltar.</p>
         <div class="field-group">
           <label for="f-extra-note">Frase o recuerdo extra</label>
-          <textarea id="f-extra-note" class="field-textarea" placeholder="Ej: Se conocieron en Medellín en 2021, siempre bailan salsa en la cocina...">${escapeHtml(state.extraNote)}</textarea>
+          <textarea id="f-extra-note" class="field-textarea" maxlength="400" placeholder="${notePlaceholder}">${escapeHtml(state.extraNote)}</textarea>
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
@@ -922,7 +992,7 @@ function initQuiz() {
         </div>
         <div class="field-group">
           <label for="f-title">Título</label>
-          <input id="f-title" class="field-input" type="text" placeholder="${escapeHtml(suggestions[0])}" value="${escapeHtml(state.posterTitle)}" />
+          <input id="f-title" class="field-input" type="text" maxlength="80" placeholder="${escapeHtml(suggestions[0])}" value="${escapeHtml(state.posterTitle)}" />
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
@@ -937,7 +1007,7 @@ function initQuiz() {
         </div>
         <div class="field-group">
           <label for="f-dedication">Dedicatoria final</label>
-          <input id="f-dedication" class="field-input" type="text" placeholder="${escapeHtml(b.dedications[0])}" value="${escapeHtml(state.dedication)}" />
+          <input id="f-dedication" class="field-input" type="text" maxlength="140" placeholder="${escapeHtml(b.dedications[0])}" value="${escapeHtml(state.dedication)}" />
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Subir foto para previa gratis →</button>
@@ -1020,7 +1090,7 @@ function initQuiz() {
         <p class="quiz-sub">Tu código único es <strong>#${getOrderCode()}</strong>. Primero te enviamos la previa de sus personajes gratis por WhatsApp; si te encanta, reservas con el 50% (<strong><span id="q-half-val">${formatMoney(calcTotal(curr) / 2, curr)}</span></strong>) y el otro 50% solo cuando apruebes el guion y la muestra.</p>
         <div class="field-group">
           <label for="f-buyer">Tu nombre (para saludarte en WhatsApp)</label>
-          <input id="f-buyer" class="field-input" type="text" placeholder="Ej: Carlos Gómez" value="${escapeHtml(state.buyerName)}" />
+          <input id="f-buyer" class="field-input" type="text" maxlength="80" placeholder="Ej: Carlos Gómez" value="${escapeHtml(state.buyerName)}" />
         </div>
         <div class="summary-box">
           <div class="summary-line"><span>Código</span><strong>#${getOrderCode()}</strong></div>
@@ -1031,7 +1101,7 @@ function initQuiz() {
           <div class="summary-line"><span id="q-total-lbl">Total (${curr})</span><span id="q-total-val">${formatMoney(calcTotal(curr), curr)}</span></div>
         </div>
         <div class="quiz-footer-actions">
-          <a href="${buildWhatsAppUrl(!hasWebhook ? false : true)}" class="btn btn-whatsapp btn-lg" id="wa-submit-btn">Enviar y pedir previa por WhatsApp →</a>
+          <a href="${buildWhatsAppUrl(false)}" class="btn btn-whatsapp btn-lg" id="wa-submit-btn">Enviar y pedir previa por WhatsApp →</a>
           <button type="button" class="btn btn-secondary btn-lg" id="copy-order-btn">Copiar resumen</button>
           ${CONFIG.paymentLink ? `<a href="${CONFIG.paymentLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Pagar con Bold / PSE</a>` : ''}
         </div>
@@ -1058,7 +1128,10 @@ function initQuiz() {
       if (el) state[map[id]] = el.value.trim();
     });
     const extraEl = document.getElementById('f-extra-people');
-    if (extraEl) state.extraPeople = parseInt(extraEl.value, 10) || 0;
+    if (extraEl) {
+      state.extraPeople = parseInt(extraEl.value, 10) || 0;
+      syncCountLabelFromExtra(state.extraPeople);
+    }
     saveState();
   }
 
@@ -1071,7 +1144,7 @@ function initQuiz() {
     if (skip) skip.addEventListener('click', () => { goToStep(state.step + 1); });
 
     const tapMap = [
-      ['data-pick-recipient', (v) => { state.recipient = v; state.branch = getBranchForRecipient(v); }],
+      ['data-pick-recipient', (v) => { state.recipient = v; resetBranchFieldsIfChanged(getBranchForRecipient(v)); }],
       ['data-pick-occasion', (v) => { state.occasion = v; }],
       ['data-pick-stage', (v) => { state.stage = v; }],
       ['data-pick-s1', (v) => { state.scene1 = v; }],
@@ -1160,6 +1233,7 @@ function initQuiz() {
     if (extraEl) {
       extraEl.addEventListener('change', () => {
         state.extraPeople = parseInt(extraEl.value, 10) || 0;
+        syncCountLabelFromExtra(state.extraPeople);
         saveState();
         window.refreshQuizCurrency();
       });
@@ -1171,19 +1245,23 @@ function initQuiz() {
       buyerEl.addEventListener('input', () => {
         state.buyerName = buyerEl.value.trim();
         saveState();
-        if (!String(CONFIG.sheetWebhookUrl || '').trim()) {
-          waBtn.href = buildWhatsAppUrl(false);
-        }
+        waBtn.href = buildWhatsAppUrl(false);
       });
     }
 
     if (waBtn && isRealWhatsAppConfigured()) {
       waBtn.addEventListener('click', async (e) => {
+        saveTextFields();
         const hasWebhook = Boolean(String(CONFIG.sheetWebhookUrl || '').trim());
-        if (!hasWebhook) return; // direct WhatsApp full summary link
+        if (!hasWebhook) {
+          waBtn.href = buildWhatsAppUrl(false);
+          return;
+        }
         e.preventDefault();
+        if (isSubmitting) return;
+        isSubmitting = true;
+        waBtn.setAttribute('aria-disabled', 'true');
         waBtn.textContent = 'Guardando pedido y fotos...';
-        waBtn.style.pointerEvents = 'none';
         const saved = await sendOrderToSheetAndDrive();
         const target = buildWhatsAppUrl(saved);
         // Same-tab redirect avoids popup blockers in TikTok/IG in-app browsers
