@@ -302,7 +302,8 @@ function getBranchForRecipient(recipient) {
   const r = String(recipient || '').toLowerCase();
   if (/hijo|hija|niñ|bebe|bebé|sobrin/.test(r)) return 'kids';
   if (/mamá|mama|papá|papa|abuel|familia/.test(r)) return 'parents';
-  if (/amig/.test(r)) return 'friend';
+  if (/pareja/.test(r)) return 'couple';
+  if (/amig|otra persona/.test(r)) return 'friend';
   return 'couple';
 }
 
@@ -332,12 +333,12 @@ const BRANCH_COPY = {
     },
     s2: {
       title: '¿Cómo empezó su historia?',
-      sub: 'Elegimos la vibra exacta del inicio.',
+      sub: 'Elegimos el tono exacto del inicio.',
       options: [
         ['Amor a primera vista', 'Supimos desde el primer día'],
         ['Primero fuimos amigos', 'Y poco a poco nació todo'],
         ['Nos costó al principio', 'Pero valió cada intento'],
-        ['Relación a distancia', 'Mensajes, trenes o vuelos'],
+        ['Relación a distancia', 'Mensajes, llamadas o vuelos'],
         ['Se volvió serio sin pensarlo', 'El corazón decidió rápido'],
       ],
     },
@@ -345,7 +346,7 @@ const BRANCH_COPY = {
       title: '¿De qué todavía se ríen hoy?',
       sub: 'Ese momento chistoso que solo ustedes entienden.',
       options: [
-        ['Alguien estaba muy nervioso en la 1ra cita', 'Tímidez que hoy da risa'],
+        ['Alguien estaba muy nervioso en la 1ra cita', 'Timidez que hoy da risa'],
         ['Algo se regó o salió mal', 'Un pequeño desastre adorable'],
         ['Nos perdimos o nos cogió la tarde', 'Aventura improvisada'],
         ['Un chiste interno que nadie más entiende', 'Nuestro idioma secreto'],
@@ -447,7 +448,7 @@ const BRANCH_COPY = {
     },
     s2: {
       title: '¿A qué huele o sabe su casa?',
-      sub: 'Un detalle sensorial que da escalofrío en pantalla.',
+      sub: 'Un detalle de casa que hace sentir la película súper real.',
       options: [
         ['Café recién hecho y charla larga', 'Mañanas inolvidables'],
         ['Comida casera hecha con amor', 'La receta que nadie iguala'],
@@ -472,7 +473,7 @@ const BRANCH_COPY = {
       options: [
         ['Todos juntos en la sala', 'El TV encendido en familia'],
         ['En videollamada porque estoy lejos', 'Abrazos desde otra ciudad o país'],
-        ['En pareja / sorpresa íntima', 'Un momento tranquilo y emotivo'],
+        ['En familia íntima o mano a mano', 'Un momento tranquilo y emotivo'],
       ],
     },
     titles: (names) => [`Gracias, ${names}`, 'El Corazón de Nuestra Casa', 'Nuestra Historia en Navidad'],
@@ -480,7 +481,7 @@ const BRANCH_COPY = {
   },
   friend: {
     stage: {
-      title: '¿Hace cuánto son amigos?',
+      title: '¿Hace cuánto se conocen?',
       sub: 'Para medir el nivel de nostalgia y risas.',
       options: [
         ['1 a 3 años', 'Química inmediata'],
@@ -505,7 +506,7 @@ const BRANCH_COPY = {
       options: [
         ['Ponerse al día con café o polas', 'Terapia gratis de horas'],
         ['Viajes o paseos improvisados', 'Aventuras sin mapa'],
-        ['Reírnos hasta que duela la panza', 'Cero filtros'],
+        ['Reírnos a carcajadas', 'Cero filtros'],
         ['Aconsejarnos en los momentos duros', 'Lealtad real'],
       ],
     },
@@ -623,7 +624,7 @@ function initQuiz() {
   }
 
   function syncCountLabelFromExtra(extra) {
-    if (extra <= 0) state.protagonistCount = state.branch === 'kids' ? '1 protagonista (solo él/ella)' : '2 personas (incluidas)';
+    if (extra <= 0) state.protagonistCount = state.branch !== 'couple' ? '1 protagonista (solo él/ella)' : '2 personas (incluidas)';
     else if (extra === 1) state.protagonistCount = '3 personas (+1 extra)';
     else if (extra === 2) state.protagonistCount = '4 personas (+2 extra)';
     else state.protagonistCount = '5 o más personas (+3 extra)';
@@ -896,7 +897,7 @@ function initQuiz() {
         '¿Qué sentimiento quieres dejar al final?',
         'Así afinamos el ritmo de la voz y la música.',
         [
-          ['Lágrimas de emoción', 'Nostalgia cálida y piel de gallina'],
+          ['Lágrimas de emoción', 'Emoción de la buena, que llega al corazón'],
           ['Risas y ternura', 'Cercana, divertida y luminosa'],
           ['Orgullo y gratitud', 'Celebrar todo lo vivido'],
           ['Pura magia de cuento', 'Estilo película familiar clásica'],
@@ -905,24 +906,29 @@ function initQuiz() {
         'data-pick-mood'
       );
     } else if (state.step === 8) {
+      const starrySub = state.branch === 'couple'
+        ? 'Romántico y cinematográfico'
+        : state.branch === 'kids'
+          ? 'Mágico y cinematográfico'
+          : 'Emotivo y cinematográfico';
       html += renderTapStep(
         '¿Qué ambiente visual prefieres?',
         'El escenario donde cobrarán vida sus personajes.',
         [
           ['Pueblo navideño iluminado', 'Luces doradas y plazas cálidas'],
-          ['Sala acogedora con árbol', 'Hogar, chimenea y Nochebuena'],
-          ['Noche estrellada y luces', state.branch === 'kids' ? 'Mágico y cinematográfico' : 'Romántico y cinematográfico'],
+          ['Sala acogedora con árbol', 'Hogar cálido, luces y Nochebuena'],
+          ['Noche estrellada y luces', starrySub],
           ['Cuento clásico de castillo', 'Fantasía atemporal'],
         ],
         state.setting,
         'data-pick-setting'
       );
     } else if (state.step === 9) {
-      const countOpts = state.branch === 'kids'
+      const countOpts = state.branch !== 'couple'
         ? [
             ['1 protagonista (solo él/ella)', 'Incluido en el precio'],
             ['2 personas (incluidas)', 'Sin costo adicional'],
-            ['3 personas (+1 extra)', 'Hermanos o familia pequeña'],
+            ['3 personas (+1 extra)', state.branch === 'kids' ? 'Hermanos o familia pequeña' : 'Perfecto para familia pequeña'],
             ['4 personas (+2 extra)', 'Familia en escena'],
             ['5 o más personas (+3 extra)', 'Lo confirmamos contigo'],
           ]
@@ -955,10 +961,10 @@ function initQuiz() {
     } else if (state.step === 11) {
       html += `
         <h1 class="quiz-title">¿Cómo se llaman los protagonistas?</h1>
-        <p class="quiz-sub">Escríbelos tal como quieres que los diga la narradora${state.pet !== 'No por ahora' ? ' (incluye el nombre y color de tu mascota)' : ''}.</p>
+        <p class="quiz-sub">Escríbelos tal como quieres que los diga la narradora, y si puedes pon edad aproximada${state.pet !== 'No por ahora' ? ' (incluye el nombre y color de tu mascota)' : ''}.</p>
         <div class="field-group">
-          <label for="f-protagonists">Nombres</label>
-          <input id="f-protagonists" class="field-input" type="text" maxlength="120" placeholder="${state.branch === 'kids' ? 'Ej: Sofía y su perrito Bruno' : 'Ej: Laura, Mateo y nuestro perro Milo'}" value="${escapeHtml(state.protagonists)}" />
+          <label for="f-protagonists">Nombres (y edad aprox.)</label>
+          <input id="f-protagonists" class="field-input" type="text" maxlength="120" placeholder="${state.branch === 'kids' ? 'Ej: Sofía (6 años) y su perrito Bruno' : state.branch === 'parents' ? 'Ej: Doña Rosa (68) y Carlos (34)' : 'Ej: Laura (29), Mateo (31) y nuestro perro Milo'}" value="${escapeHtml(state.protagonists)}" />
         </div>
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" id="quiz-next-btn">Siguiente →</button>
